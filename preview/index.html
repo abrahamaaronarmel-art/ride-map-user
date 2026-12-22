@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RideMap — Live MVIT Feed</title>
+  <style>
+    :root {
+      --bg-top: #1A242B;
+      --bg-bottom: #141B20;
+      --card: #212B32;
+      --sheet-matte: #2A333B;
+      --card-elevated: #354049;
+      --border: #43505B;
+      --divider: #38444E;
+      --green: #9CE126;
+      --green-border: #8ECA22;
+      --green-dark-text: #162010;
+      --green-tint: #283424;
+      --green-circle: #324327;
+      --status-running: #9CE126;
+      --status-idle: #D98A1C;
+      --status-offline: #5D6872;
+      --text-primary: #F5F8FA;
+      --text-secondary: #B4C0C9;
+      --text-muted: #83929E;
+      --alert-red: #D96457;
+      --poster-bg: #F4F7F5;
+      --poster-red: #B5322A;
+      --poster-blue: #1D4D6B;
+      --poster-dark: #1A2329;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: #0F1418;
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 12px;
+      gap: 12px;
+    }
+
+    .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .toolbar .chip { background: var(--card); border: 1px solid #394751; color: var(--text-primary); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; }
+    .toolbar .chip span { color: var(--green); }
+
+    .phone-frame {
+      width: 390px;
+      height: 820px;
+      border-radius: 40px;
+      border: 6px solid #263139;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .status-bar {
+      height: 36px; padding: 10px 24px 0;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; font-weight: 700; position: relative; z-index: 30; pointer-events: none;
+    }
+    .status-bar.light-mode { color: #1A2329; }
+    .status-bar.dark-mode { color: var(--text-primary); }
+    .notch { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); width: 92px; height: 22px; background: #0A0E11; border-radius: 999px; }
+
+    .screens { flex: 1; position: relative; overflow: hidden; }
+    .screen { position: absolute; inset: 0; display: none; flex-direction: column; overflow: hidden; }
+    .screen.active { display: flex; }
+
+    .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; position: relative; z-index: 25; }
+    .logo-pill { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; background: var(--card); border: 1px solid #394751; }
+    .logo-wordmark { font-size: 15px; font-weight: 800; letter-spacing: 0.6px; }
+    .logo-wordmark .ride { color: var(--green); }
+    .logo-wordmark .map { color: var(--text-primary); }
+
+    .top-icon-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--card); border: 1px solid #394751; display: grid; place-items: center; cursor: pointer; position: relative; color: var(--text-secondary); }
+    .top-icon-btn.square { border-radius: 11px; }
+    .top-icon-btn .dot { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .top-icon-btn .dot.red { background: var(--alert-red); }
+
+    .search-bar { margin: 2px 16px 6px; height: 46px; border-radius: 24px; background: var(--card); border: 1px solid #394751; display: flex; align-items: center; gap: 10px; padding: 0 14px; position: relative; z-index: 25; }
+    .search-bar input { flex: 1; background: transparent; border: none; outline: none; color: var(--text-primary); font-size: 14px; }
+    .search-bar input::placeholder { color: var(--text-muted); }
+    .filter-icon-btn { background: none; border: none; color: var(--text-secondary); cursor: pointer; display: grid; place-items: center; }
+
+    .conn-pill {
+      position: relative; z-index: 25;
+      align-self: flex-start;
+      margin: 2px 0 0 16px;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(33,43,50,0.95); border: 1px solid #394751;
+      font-size: 10.5px; font-weight: 600; color: var(--text-primary);
+    }
+    .conn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--status-idle); }
+    .conn-dot.live { background: var(--green); }
+    .conn-dot.err { background: var(--alert-red); }
+
+    .scroll-area { flex: 1; overflow-y: auto; padding: 6px 16px 104px; display: flex; flex-direction: column; gap: 12px; }
+    .scroll-area::-webkit-scrollbar { width: 0; }
+
+    /* MAP SCREEN */
+    .map-screen { background: #EEF3EE; }
+    .map-frame-wrap { position: absolute; inset: 0; z-index: 1; }
+    .map-iframe { width: 100%; height: 100%; border: 0; filter: saturate(0.70) contrast(0.97) brightness(1.02); }
+
+    .live-pin-chip {
+      position: absolute; left: 50%; top: 43%; transform: translate(-50%, -50%);
+      z-index: 14; pointer-events: none;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .live-pin-circle {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--green); color: var(--green-dark-text);
+      border: 1.5px solid #232D33; display: grid; place-items: center;
+    }
+    .live-pin-circle.over { background: var(--alert-red); color: #fff; }
+    .live-pin-circle.idle { background: var(--status-idle); color: #fff; }
+    .live-pin-circle.offline { background: var(--status-offline); color: #fff; }
+    .live-pin-label {
+      background: #FFFFFF; color: #1E272E;
+      font-size: 11px; font-weight: 700; padding: 3px 8px;
+      border-radius: 6px; border: 1px solid #CFD8DC; white-space: nowrap;
+    }
+    .live-pin-label .spd { color: #4C5B66; font-weight: 600; margin-left: 3px; }
+    .live-pin-label.over { border-color: var(--alert-red); }
+    .live-pin-label.over .spd { color: var(--alert-red); }
+
+    .speed-limit-sign {
+      position: absolute; left: 16px; bottom: 274px; z-index: 20;
+      background: var(--sheet-matte); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 6px 10px; text-align: center; line-height: 1.1;
+      transition: bottom 0.2s ease;
+    }
+    .speed-limit-sign.collapsed { bottom: 184px; }
+    .speed-limit-sign.over { border-color: var(--alert-red); }
+    .sl-label { font-size: 8.5px; font-weight: 700; color: var(--text-secondary); letter-spacing: 0.6px; }
+    .speed-limit-sign.over .sl-label { color: var(--alert-red); }
+    .sl-max { font-size: 18px; font-weight: 800; color: var(--text-primary); margin: 1px 0; }
+    .sl-cur { font-size: 9.5px; font-weight: 700; color: var(--green); }
+    .speed-limit-sign.over .sl-cur { color: var(--alert-red); }
+
+    .map-controls { position: absolute; right: 16px; bottom: 274px; z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 10px; transition: bottom 0.2s ease; }
+    .map-controls.collapsed { bottom: 184px; }
+    .ctrl-circle { width: 44px; height: 44px; border-radius: 50%; background: var(--card); border: 1px solid #394751; color: var(--green); display: grid; place-items: center; cursor: pointer; }
+    .zoom-pill { width: 44px; border-radius: 22px; background: var(--card); border: 1px solid #394751; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+    .zoom-pill button { width: 100%; height: 42px; background: transparent; border: none; color: var(--green); font-size: 20px; cursor: pointer; }
+    .zoom-pill .sep { width: 24px; height: 1px; background: var(--divider); }
+
+    /* Compact Matte Dark-Slate Swipeable Pinned Bus Sheet (#2A333B, ZERO neon glow) */
+    .pinned-sheet {
+      position: absolute; left: 16px; right: 16px; bottom: 90px; z-index: 24;
+      background: var(--sheet-matte); border: 1px solid var(--border); border-radius: 20px;
+      padding: 10px 14px 12px; user-select: none; touch-action: none;
+    }
+    .drag-area { display: flex; justify-content: center; padding: 0 0 8px; cursor: grab; }
+    .drag-handle { width: 42px; height: 4px; border-radius: 2px; background: #56636E; }
+    .sheet-expandable { display: block; }
+    .pinned-sheet.collapsed .sheet-expandable { display: none; }
+
+    .pill-row { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .pill-row::-webkit-scrollbar { height: 0; }
+    .mini-pill { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; background: var(--card-elevated); border: 1px solid var(--border); color: var(--text-primary); font-size: 11px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+    .mini-pill.active { background: var(--green); border-color: var(--green-border); color: var(--green-dark-text); font-weight: 700; }
+
+    .sheet-divider { height: 1px; background: var(--divider); margin: 9px 0; }
+    .pinned-header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pinned-bus-title { display: flex; align-items: center; gap: 6px; color: var(--text-primary); font-size: 16.5px; font-weight: 700; }
+    .pinned-sheet.collapsed .pinned-bus-title { font-size: 15px; }
+
+    .speed-inline-pill { padding: 4px 8px; border-radius: 8px; background: var(--card-elevated); border: 1px solid var(--border); color: var(--text-primary); font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+    .speed-inline-pill.over { border-color: var(--alert-red); color: var(--alert-red); }
+    .dyn-status-pill { padding: 4px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+    .dyn-status-pill.Running { background: var(--status-running); color: var(--green-dark-text); }
+    .dyn-status-pill.Idle { background: var(--status-idle); color: #FFFFFF; }
+    .dyn-status-pill.Offline { background: var(--status-offline); color: #FFFFFF; }
+
+    .info-two-col { display: flex; align-items: center; gap: 12px; margin-top: 7px; font-size: 12px; color: var(--text-primary); font-weight: 500; }
+    .info-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .plate-chip { background: var(--text-secondary); color: var(--sheet-matte); font-size: 7px; font-weight: 800; padding: 1px 3px; border-radius: 2px; }
+
+    .sheet-action-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; }
+    .driver-text { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-secondary); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .action-btn-group { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .oval-btn { display: inline-flex; align-items: center; gap: 5px; height: 33px; padding: 0 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid var(--border); background: var(--card-elevated); color: var(--text-primary); }
+    .oval-btn.disabled { opacity: 0.45; pointer-events: none; }
+    .oval-btn.track { background: var(--green); border-color: var(--green-border); color: var(--green-dark-text); font-weight: 700; }
+
+    .loading-state { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; color: var(--text-secondary); font-size: 13px; }
+    .spinner { width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--green); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ROUTES */
+    .segmented-tabs { margin: 2px 16px 6px; height: 42px; border-radius: 22px; background: var(--card); border: 1px solid #394751; display: flex; overflow: hidden; }
+    .seg-tab { flex: 1; border: none; background: transparent; color: var(--text-secondary); font-size: 11.5px; cursor: pointer; position: relative; font-weight: 500; white-space: nowrap; }
+    .seg-tab.active { color: var(--green); font-weight: 600; }
+    .seg-tab.active::after { content: ""; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 40px; height: 3px; background: var(--green); border-radius: 2px 2px 0 0; }
+
+    .route-card { background: var(--card); border: 1px solid #394751; border-radius: 16px; padding: 12px; display: flex; align-items: center; gap: 11px; cursor: pointer; }
+    .route-card.pinned { background: var(--green-tint); border: 1.5px solid var(--green-border); }
+    .bus-thumb { width: 58px; height: 52px; border-radius: 10px; overflow: hidden; flex-shrink: 0; background: #2B3740; }
+    .bus-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .route-body { flex: 1; min-width: 0; }
+    .route-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .route-name { font-size: 14.5px; font-weight: 700; white-space: nowrap; }
+    .reg-badge { background: var(--card-elevated); border: 1px solid var(--border); border-radius: 6px; padding: 2px 5px; font-size: 8.5px; font-weight: 700; flex-shrink: 0; }
+    .route-stops { font-size: 11.5px; color: var(--text-secondary); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .route-stops.over { color: var(--alert-red); }
+    .route-status-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; font-weight: 600; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .priority-tag { background: var(--green); color: var(--green-dark-text); border-radius: 999px; padding: 2px 8px; font-size: 10px; font-weight: 700; margin-left: 4px; }
+    .card-pin-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--card-elevated); color: var(--text-secondary); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+    .card-pin-btn.active { background: var(--green); border-color: var(--green-border); color: var(--green-dark-text); }
+
+    /* BOARD / SERVICES / PROFILE */
+    .board-heading { font-size: 21px; font-weight: 700; padding: 2px 0; }
+    .board-summary { background: var(--card); border: 1px solid #394751; border-radius: 18px; padding: 16px; text-align: center; }
+    .board-summary h3 { font-size: 15px; font-weight: 600; }
+    .board-summary p { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; }
+    .contact-btn { margin: 12px auto 14px; background: var(--green); color: var(--green-dark-text); border: none; border-radius: 10px; padding: 8px 24px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .incharge-row { background: var(--green-tint); border: 1px solid var(--green-border); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; text-align: left; }
+    .avatar-dot { width: 34px; height: 34px; border-radius: 50%; background: var(--card); display: grid; place-items: center; flex-shrink: 0; }
+    .incharge-info { flex: 1; }
+    .incharge-info strong { display: block; font-size: 13px; }
+    .incharge-info span { font-size: 11.5px; color: var(--text-secondary); }
+    .green-round-btn { width: 32px; height: 32px; border-radius: 50%; background: var(--green-circle); border: none; color: var(--green); display: grid; place-items: center; cursor: pointer; }
+    .poster-frame { background: var(--card); border: 1px solid #394751; border-radius: 16px; padding: 5px; }
+    .poster { background: var(--poster-bg); color: var(--poster-dark); border-radius: 12px; overflow: hidden; }
+    .poster-stripe { height: 4px; background: var(--green); }
+    .poster-header { display: flex; align-items: center; gap: 6px; padding: 8px 10px; }
+    .poster-title { flex: 1; font-size: 17px; font-weight: 800; text-decoration: underline; color: var(--poster-red); }
+    .poster-title.blue { color: var(--poster-blue); }
+    .poster-date { background: var(--green); border: 1px solid #6B992D; color: var(--poster-dark); font-size: 10.5px; font-weight: 800; padding: 3px 7px; border-radius: 6px; }
+    .poster-lines { padding: 2px 12px 6px; display: flex; flex-direction: column; gap: 4px; font-size: 10px; line-height: 1.35; font-weight: 700; }
+    .poster-lines .rname { color: var(--poster-red); }
+    .poster-footer { display: flex; align-items: flex-end; gap: 6px; padding: 4px 10px 8px; }
+    .poster-time { background: var(--green); border: 1px solid #6B992D; color: var(--poster-dark); font-size: 11.5px; font-weight: 800; padding: 4px 8px; border-radius: 6px; }
+
+    .service-card { background: var(--card); border: 1px solid #394751; border-radius: 18px; padding: 18px; cursor: pointer; }
+    .service-card.selected { background: var(--green-tint); border: 1.5px solid var(--green-border); }
+    .service-top { display: flex; align-items: center; gap: 14px; }
+    .service-icon-box { width: 48px; height: 48px; border-radius: 13px; background: var(--card-elevated); border: 1px solid var(--border); display: grid; place-items: center; color: var(--green); position: relative; }
+    .service-card.selected .service-icon-box { background: var(--card); border: 1.5px solid var(--green-border); }
+    .service-icon-box .green-dot { position: absolute; top: -3px; right: -3px; width: 11px; height: 11px; border-radius: 50%; background: var(--green); }
+    .service-meta { flex: 1; }
+    .service-meta h3 { font-size: 18px; font-weight: 700; }
+    .service-meta p { font-size: 13px; color: var(--text-secondary); margin-top: 3px; }
+    .service-divider { height: 1px; background: var(--divider); margin: 14px 0 12px; }
+    .service-badge { display: inline-block; margin-left: 62px; padding: 5px 14px; border-radius: 999px; background: var(--card-elevated); border: 1px solid var(--border); font-size: 12px; font-weight: 600; }
+
+    .profile-header { margin-top: 26px; height: 170px; background: var(--card); border: 1px solid #394751; border-radius: 18px; padding: 0 18px; display: flex; align-items: center; gap: 16px; }
+    .student-avatar-ring { width: 92px; height: 92px; border-radius: 50%; border: 2.5px solid #475753; padding: 3px; background: var(--card); overflow: hidden; flex-shrink: 0; }
+    .profile-info h2 { font-size: 23px; font-weight: 700; }
+    .profile-info .inst { font-size: 15.5px; margin-top: 4px; }
+    .profile-info .inst span { color: var(--green); font-weight: 600; }
+    .reg-pill { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; background: var(--card-elevated); border: 1px solid var(--border); border-radius: 999px; padding: 5px 10px; font-size: 10.5px; font-weight: 600; }
+    .profile-row { height: 56px; background: var(--card); border: 1px solid #394751; border-radius: 14px; padding: 0 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .profile-row span { flex: 1; font-size: 15.5px; font-weight: 600; }
+    .logout-wrap { display: flex; justify-content: flex-end; margin-top: 28px; }
+    .logout-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid #394751; border-radius: 12px; padding: 10px 18px; color: var(--alert-red); font-size: 14.5px; font-weight: 600; cursor: pointer; }
+
+    .bottom-nav { position: absolute; left: 16px; right: 16px; bottom: 12px; height: 64px; border-radius: 28px; background: var(--card); border: 1px solid #394751; display: flex; align-items: center; padding: 0 8px; z-index: 40; }
+    .nav-btn { flex: 1; height: 100%; background: transparent; border: none; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; cursor: pointer; position: relative; }
+    .nav-btn.active { color: var(--green); font-weight: 600; }
+    .nav-btn.active::before { content: ""; position: absolute; top: 0; width: 40px; height: 3px; background: var(--green); border-radius: 0 0 3px 3px; }
+
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(10,14,17,0.72); z-index: 60; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; max-height: 75%; overflow-y: auto; }
+    .modal h3 { font-size: 17px; margin-bottom: 10px; }
+    .modal p { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+    .modal-item { background: var(--card-elevated); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 12.5px; }
+    .modal-item strong { display: block; margin-bottom: 2px; }
+    .modal-item small { color: var(--green); font-size: 11px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    .modal-btn { background: transparent; border: none; color: var(--green); font-weight: 700; font-size: 13.5px; padding: 6px 10px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="chip"><span>RIDE</span>MAP Live WebSocket</div>
+    <div class="chip">wss://map.ridemap365.in/bus/mvit</div>
+    <div class="chip">No Mock Data · #2A333B · #9CE126</div>
+  </div>
+
+  <div class="phone-frame">
+    <div class="status-bar light-mode" id="statusBar">
+      <span>9:41</span><div class="notch"></div><span>5G ▮▮▮</span>
+    </div>
+
+    <div class="screens">
+      <!-- MAP SCREEN -->
+      <section class="screen map-screen active" id="screen-map">
+        <div class="map-frame-wrap">
+          <iframe
+            id="googleMapFrame"
+            class="map-iframe"
+            title="Live Google Map"
+            src="https://maps.google.com/maps?q=11.9226,79.6269&z=16&output=embed"
+          ></iframe>
+        </div>
+
+        <div class="live-pin-chip" id="livePinChip" style="display:none;">
+          <span class="live-pin-circle" id="livePinCircle">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4 16c0 .88.39 1.67 1 2.22V20a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h8v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4S4 2.5 4 6v10z"/></svg>
+          </span>
+          <span class="live-pin-label" id="livePinLabel">Bus --</span>
+        </div>
+
+        <div class="top-bar">
+          <div class="logo-pill" id="logoPillSlot1"></div>
+          <button class="top-icon-btn" onclick="switchTab('notification')" aria-label="Notification">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+            <span class="dot"></span>
+          </button>
+        </div>
+
+        <div class="search-bar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#83929E" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input placeholder="Search bus" onkeydown="if(event.key==='Enter') goToRoutesFilter('All')" />
+          <button class="filter-icon-btn" onclick="goToRoutesFilter('All')" aria-label="Filter">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+          </button>
+        </div>
+
+        <div class="conn-pill" id="connPill">
+          <span class="conn-dot" id="connDot"></span>
+          <span id="connText">Connecting live feed...</span>
+        </div>
+
+        <div class="speed-limit-sign" id="speedLimitSign" style="display:none;">
+          <div class="sl-label">LIMIT</div>
+          <div class="sl-max">60</div>
+          <div class="sl-cur" id="slCurVal">-- km/h</div>
+        </div>
+
+        <div class="map-controls" id="mapControls">
+          <button class="ctrl-circle" onclick="centerOnPinned(true)" title="Center on pinned bus">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8a4 4 0 1 0 4 4 4 4 0 0 0-4-4zm8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 7-7 7 7 0 0 1-7 7z"/></svg>
+          </button>
+          <div class="zoom-pill">
+            <button onclick="zoomMap(1)" title="Zoom in">+</button>
+            <div class="sep"></div>
+            <button onclick="zoomMap(-1)" title="Zoom out">−</button>
+          </div>
+        </div>
+
+        <!-- Compact Matte Dark-Slate Swipeable Pinned Bus Sheet -->
+        <div class="pinned-sheet" id="pinnedSheet">
+          <div class="drag-area" id="dragArea"><div class="drag-handle"></div></div>
+
+          <div class="sheet-expandable">
+            <div class="pill-row">
+              <button class="mini-pill active" onclick="centerOnPinned(true)">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M16 9V4h1V2H7v2h1v5l-2 2v2h5v7l1 1 1-1v-7h5v-2l-2-2z"/></svg>
+                Pinned Bus
+              </button>
+              <button class="mini-pill" onclick="goToRoutesFilter('All')">All</button>
+              <button class="mini-pill" onclick="goToRoutesFilter('Running')">Running</button>
+              <button class="mini-pill" onclick="goToRoutesFilter('Idle')">Idle</button>
+              <button class="mini-pill" onclick="goToRoutesFilter('Offline')">Offline</button>
+            </div>
+            <div class="sheet-divider"></div>
+          </div>
+
+          <div id="pinnedLoading" class="loading-state">
+            <div class="spinner"></div>
+            <span>Connecting to live MVIT bus stream...</span>
+          </div>
+
+          <div id="pinnedContent" style="display:none;">
+            <div class="pinned-header-row">
+              <div class="pinned-bus-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#9CE126"><path d="M16 9V4h1V2H7v2h1v5l-2 2v2h5v7l1 1 1-1v-7h5v-2l-2-2z"/></svg>
+                <span id="pinnedTitleLabel">Bus No: --</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                <span class="speed-inline-pill" id="pinnedSpeedPill">-- / 60 km/h</span>
+                <span class="dyn-status-pill Idle" id="pinnedStatusPill">Idle</span>
+              </div>
+            </div>
+
+            <div class="sheet-expandable">
+              <div class="info-two-col">
+                <span class="info-item">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="#B4C0C9"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5z"/></svg>
+                  <span id="pinnedRouteText">--</span>
+                </span>
+                <span class="info-item">
+                  <span class="plate-chip">IND</span>
+                  <span id="pinnedPlateText">--</span>
+                </span>
+              </div>
+
+              <div class="sheet-action-row">
+                <span class="driver-text">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="#B4C0C9"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"/></svg>
+                  <span id="pinnedDriverText">--</span>
+                </span>
+                <div class="action-btn-group">
+                  <a class="oval-btn disabled" id="pinnedCallLink" href="#">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24 11.36 11.36 0 0 0 3.58.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.36 11.36 0 0 0 .57 3.58 1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
+                    Call
+                  </a>
+                  <button class="oval-btn track" id="trackBtn" onclick="toggleFollow()">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8a4 4 0 1 0 4 4 4 4 0 0 0-4-4zm8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 7-7 7 7 0 0 1-7 7z"/></svg>
+                    <span id="trackBtnLabel">Track</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROUTES SCREEN -->
+      <section class="screen" id="screen-routes">
+        <div class="top-bar">
+          <div class="logo-pill" id="logoPillSlot2"></div>
+          <button class="top-icon-btn" onclick="switchTab('notification')" aria-label="Notification">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+            <span class="dot"></span>
+          </button>
+        </div>
+
+        <div class="search-bar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#83929E" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="routeSearch" placeholder="Search bus number, plate or route..." oninput="renderRoutes()" />
+          <button class="filter-icon-btn" onclick="cycleFilter()" aria-label="Filter">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+          </button>
+        </div>
+
+        <div class="segmented-tabs">
+          <button class="seg-tab active" data-filter="All" onclick="setFilter('All')" id="tabAll">All (0)</button>
+          <button class="seg-tab" data-filter="Running" onclick="setFilter('Running')" id="tabRunning">Running (0)</button>
+          <button class="seg-tab" data-filter="Idle" onclick="setFilter('Idle')" id="tabIdle">Idle (0)</button>
+          <button class="seg-tab" data-filter="Offline" onclick="setFilter('Offline')" id="tabOffline">Offline (0)</button>
+        </div>
+
+        <div class="scroll-area" id="routesList">
+          <div class="loading-state"><div class="spinner"></div><span>Loading live MVIT buses...</span></div>
+        </div>
+      </section>
+
+      <!-- BOARD SCREEN -->
+      <section class="screen" id="screen-board">
+        <div class="top-bar">
+          <div class="logo-pill" id="logoPillSlot3"></div>
+          <button class="top-icon-btn" onclick="switchTab('notification')" aria-label="Notification">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="dot red"></span>
+          </button>
+        </div>
+        <div class="scroll-area">
+          <h2 class="board-heading">Board</h2>
+          <div class="board-summary">
+            <h3>Last Updated Jan 12, 2026, 4:23 PM</h3>
+            <p>Contact Bus Incharge to update Bus List</p>
+            <button class="contact-btn" onclick="openModal('contact')">Contact</button>
+            <div class="incharge-row">
+              <div class="avatar-dot">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"/></svg>
+              </div>
+              <div class="incharge-info"><strong>Ramesh K. (Bus Incharge)</strong><span>Transport Department</span></div>
+              <button class="green-round-btn" onclick="openModal('contact')">☎</button>
+              <button class="green-round-btn" onclick="openModal('contact')">✉</button>
+            </div>
+          </div>
+          <div id="boardPosters"></div>
+        </div>
+      </section>
+
+      <!-- NOTIFICATION SCREEN (ONLY live notification messages) -->
+      <section class="screen" id="screen-notification">
+        <div class="top-bar">
+          <div class="logo-pill" id="logoPillSlot4"></div>
+          <button class="top-icon-btn square" aria-label="Notification">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="dot"></span>
+          </button>
+        </div>
+        <div class="scroll-area" id="notificationsFeed" style="padding-top:8px; gap:12px;">
+          <div class="loading-state"><div class="spinner"></div><span>Waiting for live bus notifications...</span></div>
+        </div>
+      </section>
+
+      <!-- PROFILE SCREEN -->
+      <section class="screen" id="screen-profile">
+        <div class="top-bar">
+          <div class="logo-pill" id="logoPillSlot5"></div>
+          <button class="top-icon-btn" onclick="openModal('mapsettings')">⚙</button>
+        </div>
+        <div class="scroll-area" style="gap:14px;">
+          <div class="profile-header">
+            <div class="student-avatar-ring">
+              <svg viewBox="0 0 100 100" width="100%" height="100%">
+                <rect width="100" height="100" fill="#E7ECEF"/>
+                <rect x="19" y="66" width="62" height="34" rx="14" fill="#7B8E9B" stroke="#202A30" stroke-width="3"/>
+                <path d="M24 72 Q50 66 76 72 L78 100 L22 100 Z" fill="#F7F9FA" stroke="#202A30" stroke-width="3"/>
+                <rect x="30" y="30" width="40" height="36" rx="18" fill="#F3C59B" stroke="#202A30" stroke-width="3"/>
+                <circle cx="42" cy="47" r="2.4" fill="#202A30"/><circle cx="58" cy="47" r="2.4" fill="#202A30"/>
+                <path d="M43 55 Q50 60 57 55" fill="none" stroke="#202A30" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M28 36 C28 16 72 16 72 36 Z" fill="#6B7F8D" stroke="#202A30" stroke-width="3"/>
+                <rect x="34" y="31" width="52" height="6.5" rx="3" fill="#4F626F" stroke="#202A30" stroke-width="2.5"/>
+              </svg>
+            </div>
+            <div class="profile-info">
+              <h2>User</h2>
+              <div class="inst"><span>Institute:</span> MVIT</div>
+              <div class="reg-pill">Register Number: 2024-MVIT-084</div>
+            </div>
+          </div>
+          <div class="profile-row" onclick="openModal('mapsettings')"><span>Map Settings</span><span style="flex:0;color:#B4C0C9;">›</span></div>
+          <div class="profile-row" onclick="openModal('howtouse')"><span>How to Use</span><span style="flex:0;color:#B4C0C9;">›</span></div>
+          <div class="profile-row" onclick="openModal('privacy')"><span>Privacy Policy</span><span style="flex:0;color:#B4C0C9;">›</span></div>
+          <div class="logout-wrap"><button class="logout-btn" onclick="openModal('logout')">Logout</button></div>
+        </div>
+      </section>
+
+      <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+        <div class="modal" id="modalContent"></div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn" data-tab="routes" onclick="switchTab('routes')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M19 15.18V7c0-2.21-1.79-4-4-4s-4 1.79-4 4v10c0 1.1-.9 2-2 2s-2-.9-2-2V8.82C8.16 8.4 9 7.3 9 6c0-1.66-1.34-3-3-3S3 4.34 3 6c0 1.3.84 2.4 2 2.82V17c0 2.21 1.79 4 4 4s4-1.79 4-4V7c0-1.1.9-2 2-2s2 .9 2 2v8.18c-1.16.41-2 1.51-2 2.82 0 1.66 1.34 3 3 3s3-1.34 3-3c0-1.3-.84-2.4-2-2.82z"/></svg>
+        Routes
+      </button>
+      <button class="nav-btn" data-tab="board" onclick="switchTab('board')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm5 14H7v-2h10v2zm0-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+        Board
+      </button>
+      <button class="nav-btn active" data-tab="map" onclick="switchTab('map')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9A.5.5 0 0 0 3 5.38V20.5a.5.5 0 0 0 .5.5l.16-.03L9 18.9l6 2.1 5.64-1.9a.5.5 0 0 0 .36-.48V3.5a.5.5 0 0 0-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
+        Map
+      </button>
+      <button class="nav-btn" data-tab="notification" onclick="switchTab('notification')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+        Notification
+      </button>
+      <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"/></svg>
+        Profile
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const WS_URL = "wss://map.ridemap365.in/bus/mvit";
+    const SPEED_LIMIT = 60;
+    const STALE_SECONDS = 1800;
+    const STORAGE_KEY = "ridemap_pinned_bus_id";
+
+    const LOGO_SVG = `<svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2C7.8 2 5 5.2 5 9c0 4.2 4.3 7.8 6.3 9.2H5v2.2h14v-2.2h-6.3C14.7 16.8 19 13.2 19 9c0-3.8-2.8-7-7-7zm0 10a3 3 0 1 1 3-3 3 3 0 0 1-3 3z" fill="#9CE126"/></svg><span class="logo-wordmark"><span class="ride">RIDE</span><span class="map">MAP</span></span>`;
+    [1,2,3,4,5].forEach(i => document.getElementById("logoPillSlot"+i).innerHTML = LOGO_SVG);
+    const PIN_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M16 9V4h1V2H7v2h1v5l-2 2v2h5v7l1 1 1-1v-7h5v-2l-2-2z"/></svg>`;
+
+    // Single live WebSocket state (ZERO mock/hardcoded buses)
+    const busMap = new Map();
+    let liveBuses = [];
+    let pinnedBusId = localStorage.getItem(STORAGE_KEY) || null;
+    let activeFilter = "All";
+    let isSheetCollapsed = false;
+    let isFollowing = false;
+    let lastIframeCoord = "";
+    let mapZoom = 16;
+    let ws = null;
+    let reconnectAttempt = 0;
+    let reconnectTimer = null;
+    let closing = false;
+
+    function setConnectionUI(mode, text) {
+      const dot = document.getElementById("connDot");
+      dot.className = "conn-dot" + (mode === "live" ? " live" : mode === "err" ? " err" : "");
+      document.getElementById("connText").textContent = text;
+    }
+
+    function connectWs() {
+      if (closing) return;
+      clearTimeout(reconnectTimer);
+      if (liveBuses.length === 0) setConnectionUI("connecting", "Connecting live feed...");
+
+      ws = new WebSocket(WS_URL);
+      ws.onopen = () => {
+        reconnectAttempt = 0;
+        if (liveBuses.length > 0) setConnectionUI("live", `Live · ${liveBuses.length} buses`);
+      };
+      ws.onmessage = (event) => {
+        try {
+          const payload = JSON.parse(event.data);
+          const nowSec = Math.floor(Date.now() / 1000);
+          Object.entries(payload).forEach(([key, obj]) => {
+            if (!obj || typeof obj !== "object") return;
+            const id = obj.busID || key;
+            const lat = Number(obj.latitude || 0);
+            const lng = Number(obj.longitude || 0);
+            const speed = Math.max(0, Math.round(Number(obj.speed || 0)));
+            const dataStatus = Number(obj.datastatus ?? 2);
+            const sysTime = Number(obj.systemtime || 0);
+            const isStale = sysTime <= 0 || (nowSec - sysTime) > STALE_SECONDS;
+            const validCoords = Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0;
+            const status = (dataStatus === 4 || !validCoords || isStale) ? "Offline" : (speed > 0 ? "Running" : "Idle");
+            const plate = (obj.platenumber && obj.platenumber !== "-") ? obj.platenumber : (obj.trackNumber || "N/A");
+            const phone = (obj.driverPhone && obj.driverPhone !== "null") ? obj.driverPhone :
+              ((obj.staffPhone && obj.staffPhone !== "null") ? obj.staffPhone : null);
+            const stopsCount = Array.isArray(obj.stops) ? obj.stops.length : 0;
+
+            busMap.set(id, {
+              id,
+              number: String(obj.busNo || id),
+              reg: String(plate),
+              route: String(obj.boarding || "MVIT Route"),
+              phone,
+              speed: status === "Offline" ? 0 : speed,
+              limit: SPEED_LIMIT,
+              isOverspeed: status === "Running" && (Boolean(obj.isOverspeed) || speed > SPEED_LIMIT),
+              lat, lng, validCoords, status, stopsCount,
+              image: obj.busImage || null
+            });
+          });
+
+          liveBuses = Array.from(busMap.values()).sort((a, b) => {
+            const na = parseInt(a.number, 10), nb = parseInt(b.number, 10);
+            if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb;
+            return a.number.localeCompare(b.number);
+          });
+
+          if (!pinnedBusId || !busMap.has(pinnedBusId)) {
+            const first = liveBuses.find(b => b.status === "Running") || liveBuses.find(b => b.number === "03") || liveBuses[0];
+            if (first) pinnedBusId = first.id;
+          }
+
+          setConnectionUI("live", `Live · ${liveBuses.length} buses`);
+          renderPinnedCard();
+          renderRoutes();
+          updateCounts();
+        } catch (_) {}
+      };
+      ws.onclose = scheduleReconnect;
+      ws.onerror = () => { try { ws.close(); } catch (_) {} };
+    }
+
+    function scheduleReconnect() {
+      if (closing) return;
+      reconnectAttempt += 1;
+      setConnectionUI("err", `Reconnecting (${reconnectAttempt})...`);
+      const delay = Math.min(15000, 1500 * Math.pow(2, Math.min(reconnectAttempt - 1, 3)));
+      clearTimeout(reconnectTimer);
+      reconnectTimer = setTimeout(connectWs, delay);
+    }
+
+    window.addEventListener("beforeunload", () => {
+      closing = true;
+      clearTimeout(reconnectTimer);
+      if (ws) ws.close();
+    });
+
+    function getPinnedBus() {
+      return (pinnedBusId && busMap.get(pinnedBusId)) || liveBuses[0] || null;
+    }
+
+    function updateMapIframe(lat, lng, force) {
+      const key = `${lat.toFixed(4)},${lng.toFixed(4)},${mapZoom}`;
+      if (!force && key === lastIframeCoord) return;
+      lastIframeCoord = key;
+      document.getElementById("googleMapFrame").src =
+        `https://maps.google.com/maps?q=${lat},${lng}&ll=${lat},${lng}&z=${mapZoom}&output=embed`;
+    }
+
+    function renderPinnedCard() {
+      const b = getPinnedBus();
+      if (!b) return;
+      document.getElementById("pinnedLoading").style.display = "none";
+      document.getElementById("pinnedContent").style.display = "block";
+      document.getElementById("speedLimitSign").style.display = "block";
+      document.getElementById("livePinChip").style.display = b.validCoords ? "inline-flex" : "none";
+
+      document.getElementById("pinnedTitleLabel").textContent = isSheetCollapsed
+        ? `Pinned Bus · Bus No: ${b.number}` : `Bus No: ${b.number}`;
+
+      const pill = document.getElementById("pinnedStatusPill");
+      pill.textContent = b.status;
+      pill.className = `dyn-status-pill ${b.status}`;
+
+      const sp = document.getElementById("pinnedSpeedPill");
+      sp.className = `speed-inline-pill${b.isOverspeed ? " over" : ""}`;
+      sp.textContent = b.status === "Offline" ? `-- / ${b.limit}` : `${b.speed} / ${b.limit} km/h`;
+
+      const sign = document.getElementById("speedLimitSign");
+      sign.classList.toggle("over", b.isOverspeed);
+      document.getElementById("slCurVal").textContent = b.status === "Offline" ? "-- km/h" : `${b.speed} km/h`;
+
+      document.getElementById("pinnedRouteText").textContent = b.route;
+      document.getElementById("pinnedPlateText").textContent = b.reg;
+      document.getElementById("pinnedDriverText").textContent = b.phone ? `Driver: ${b.phone}` : `${b.stopsCount} stops`;
+
+      const call = document.getElementById("pinnedCallLink");
+      if (b.phone) {
+        call.href = `tel:${b.phone}`;
+        call.classList.remove("disabled");
+      } else {
+        call.href = "#";
+        call.classList.add("disabled");
+      }
+
+      document.getElementById("trackBtnLabel").textContent = isFollowing ? "Tracking" : "Track";
+
+      // Update live pin chip above map center
+      const pinCircle = document.getElementById("livePinCircle");
+      const pinLabel = document.getElementById("livePinLabel");
+      pinCircle.className = `live-pin-circle ${b.isOverspeed ? "over" : b.status.toLowerCase()}`;
+      pinLabel.className = `live-pin-label${b.isOverspeed ? " over" : ""}`;
+      const spdTxt = b.status === "Offline" ? "Offline" : `${b.speed} km/h`;
+      pinLabel.innerHTML = `Bus ${b.number} <span class="spd">· ${spdTxt}</span>`;
+
+      if (isFollowing && b.validCoords) updateMapIframe(b.lat, b.lng, false);
+    }
+
+    function pinBus(id, focusMap) {
+      pinnedBusId = id;
+      localStorage.setItem(STORAGE_KEY, id);
+      const b = busMap.get(id);
+      if (focusMap && b && b.validCoords) {
+        isFollowing = true;
+        updateMapIframe(b.lat, b.lng, true);
+      }
+      renderPinnedCard();
+      renderRoutes();
+    }
+
+    function centerOnPinned(force) {
+      const b = getPinnedBus();
+      if (b && b.validCoords) updateMapIframe(b.lat, b.lng, force);
+    }
+
+    function toggleFollow() {
+      isFollowing = !isFollowing;
+      if (isFollowing) centerOnPinned(true);
+      renderPinnedCard();
+    }
+
+    function updateCounts() {
+      const running = liveBuses.filter(b => b.status === "Running").length;
+      const idle = liveBuses.filter(b => b.status === "Idle").length;
+      const offline = liveBuses.filter(b => b.status === "Offline").length;
+      document.getElementById("tabAll").textContent = `All (${liveBuses.length})`;
+      document.getElementById("tabRunning").textContent = `Running (${running})`;
+      document.getElementById("tabIdle").textContent = `Idle (${idle})`;
+      document.getElementById("tabOffline").textContent = `Offline (${offline})`;
+
+      const feed = document.getElementById("notificationsFeed");
+      const items = [
+        {
+          title: "Live Fleet Status",
+          msg: `${liveBuses.length} MVIT buses connected — ${running} Running, ${idle} Idle, ${offline} Offline.`,
+          tag: "Live",
+          color: "#9CE126",
+          highlight: true
+        },
+        ...liveBuses.filter(b => b.isOverspeed).map(b => ({
+          title: `Speed Limit Alert · Bus ${b.number}`,
+          msg: `${b.reg} on ${b.route} is at ${b.speed} km/h (limit ${b.limit} km/h).`,
+          tag: "Overspeed",
+          color: "#D96457",
+          highlight: false
+        })),
+        ...liveBuses.filter(b => b.status === "Offline").map(b => ({
+          title: `Bus ${b.number} Offline`,
+          msg: `${b.route} (${b.reg}) has no recent GPS signal.`,
+          tag: "Offline",
+          color: "#83929E",
+          highlight: false
+        }))
+      ];
+      feed.innerHTML = items.map(it => `
+        <div style="background:${it.highlight ? '#283424' : '#212B32'};border:${it.highlight ? '1.5px solid #8ECA22' : '1px solid #394751'};border-radius:16px;padding:14px;display:flex;gap:12px;align-items:flex-start;">
+          <div style="width:36px;height:36px;border-radius:10px;background:#354049;display:grid;place-items:center;flex-shrink:0;color:${it.color};">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong style="font-size:14px;color:#F5F8FA;">${it.title}</strong>
+              <span style="font-size:10.5px;font-weight:700;color:${it.color};white-space:nowrap;">● ${it.tag}</span>
+            </div>
+            <div style="font-size:12.5px;color:#B4C0C9;margin-top:4px;line-height:1.4;">${it.msg}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderRoutes() {
+      if (liveBuses.length === 0) return;
+      const q = (document.getElementById("routeSearch").value || "").toLowerCase();
+      const filtered = liveBuses.filter(b => {
+        const mf = activeFilter === "All" || b.status === activeFilter;
+        const mq = !q || b.number.toLowerCase().includes(q) || b.route.toLowerCase().includes(q) || b.reg.toLowerCase().includes(q);
+        return mf && mq;
+      });
+      if (filtered.length === 0) {
+        document.getElementById("routesList").innerHTML = `<div class="loading-state">No ${activeFilter.toLowerCase()} buses right now.</div>`;
+        return;
+      }
+      document.getElementById("routesList").innerHTML = filtered.map(b => {
+        const isPinned = b.id === pinnedBusId;
+        const sc = b.isOverspeed ? "#D96457" : (b.status === "Running" ? "#9CE126" : (b.status === "Idle" ? "#D98A1C" : "#83929E"));
+        const thumb = b.image
+          ? `<img src="${b.image}" alt="Bus ${b.number}" onerror="this.style.display='none'" />`
+          : `<svg viewBox="0 0 64 56" width="100%" height="100%"><rect width="64" height="56" fill="#2B3740"/><rect x="14" y="10" width="36" height="34" rx="5" fill="#9CE126"/><rect x="19" y="16" width="26" height="12" rx="2" fill="#212B32"/></svg>`;
+        return `
+          <div class="route-card ${isPinned ? 'pinned' : ''}" onclick="pinBus('${b.id}', true); switchTab('map');">
+            <div class="bus-thumb">${thumb}</div>
+            <div class="route-body">
+              <div class="route-top">
+                <div class="route-name">Bus ${b.number}</div>
+                <span class="reg-badge">${b.reg}</span>
+              </div>
+              <div class="route-stops ${b.isOverspeed ? 'over' : ''}">${b.route} · ${b.status === 'Offline' ? '--' : b.speed}/${b.limit} km/h</div>
+              <div class="route-status-row" style="color:${sc}">
+                <span class="status-dot" style="background:${sc}"></span>${b.status}
+                ${isPinned ? '<span class="priority-tag">Pinned</span>' : ''}
+              </div>
+            </div>
+            <button class="card-pin-btn ${isPinned ? 'active' : ''}" title="${isPinned ? 'Pinned Bus' : 'Pin this bus'}" onclick="event.stopPropagation(); pinBus('${b.id}', false);">
+              ${PIN_SVG}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setSheetCollapsed(collapsed) {
+      isSheetCollapsed = collapsed;
+      document.getElementById("pinnedSheet").classList.toggle("collapsed", collapsed);
+      document.getElementById("mapControls").classList.toggle("collapsed", collapsed);
+      document.getElementById("speedLimitSign").classList.toggle("collapsed", collapsed);
+      renderPinnedCard();
+    }
+
+    const dragArea = document.getElementById("dragArea");
+    let startY = null;
+    dragArea.addEventListener("pointerdown", e => { startY = e.clientY; dragArea.setPointerCapture(e.pointerId); });
+    dragArea.addEventListener("pointerup", e => {
+      if (startY === null) return;
+      const d = e.clientY - startY; startY = null;
+      if (d > 18) setSheetCollapsed(true); else if (d < -18) setSheetCollapsed(false); else setSheetCollapsed(!isSheetCollapsed);
+    });
+
+    function goToRoutesFilter(f) { setFilter(f); switchTab("routes"); }
+    function setFilter(f) {
+      activeFilter = f;
+      document.querySelectorAll(".seg-tab").forEach(t => t.classList.toggle("active", t.dataset.filter === f));
+      renderRoutes();
+    }
+    function cycleFilter() {
+      const order = ["All","Running","Idle","Offline"];
+      setFilter(order[(order.indexOf(activeFilter) + 1) % order.length]);
+    }
+    function zoomMap(delta) {
+      mapZoom = Math.min(20, Math.max(10, mapZoom + delta));
+      centerOnPinned(true);
+    }
+    function switchTab(tab) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("screen-" + tab).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.getElementById("statusBar").className = "status-bar " + (tab === "map" ? "light-mode" : "dark-mode");
+    }
+
+    const posters = [
+      { prefix: "1yr", title: "BUS ROUTES", isRed: true, date: "12.01.2026", time: "04:40 PM", entries: [
+        ["01","KOTTAKUPPAM","NEW BUS STAND, MUTHIYALPET"],
+        ["02","LAWSPET","SARADHAMBAL KOIL, I G SQUARE"],
+        ["03","RAINBOW NAGAR","IYYANKUTTIPALAYAM, KATHIRKAMMAM"],
+        ["04","ANTHONIYAR KOVIL","CEMENT ROAD, VILLIANUR"],
+        ["31","VVP NAGAR","AGRAM, PORAIYUR, JIPMER"]
+      ]},
+      { prefix: "", title: "BUS ROUTES", isRed: false, date: "12.01.2026", time: "04:20 PM", entries: [
+        ["07","CUDDALORE (OT)","KANNIYA KOVIL, KARIKALAMPAKKAM"],
+        ["11","CUDDALORE (DEVANAPATTINAM)","POST OFFICE, NELLIKUPPAM"],
+        ["12","KILLYANUR","SELVAPATTU, VANUR, SEDHARAPET"]
+      ]}
+    ];
+    document.getElementById("boardPosters").innerHTML = posters.map(p => `
+      <div class="poster-frame"><div class="poster"><div class="poster-stripe"></div>
+        <div class="poster-header"><div class="poster-title ${p.isRed?'':'blue'}">${p.prefix?p.prefix+' ':''}${p.title}</div><span class="poster-date">${p.date}</span></div>
+        <div class="poster-lines">${p.entries.map(e => `<div>${e[0]} - <span class="rname">${e[1]}</span> – ${e[2]}</div>`).join("")}</div>
+        <div class="poster-footer"><div style="flex:1;font-size:10px;font-weight:800;"><span style="color:#6B992D;">RIDE</span>MAP</div><span class="poster-time">${p.time}</span></div>
+      </div></div>
+    `).join("");
+
+    function openModal(type) {
+      const m = document.getElementById("modalContent");
+      const b = getPinnedBus();
+      if (type === "notifications") {
+        const running = liveBuses.filter(x => x.status === "Running").length;
+        const idle = liveBuses.filter(x => x.status === "Idle").length;
+        const offline = liveBuses.filter(x => x.status === "Offline").length;
+        const overList = liveBuses.filter(x => x.isOverspeed).slice(0, 4);
+        m.innerHTML = `<h3>Live Fleet Alerts</h3>
+          <div class="modal-item"><strong>${liveBuses.length} Buses Connected</strong>${running} Running · ${idle} Idle · ${offline} Offline<br><small>wss://map.ridemap365.in/bus/mvit</small></div>
+          ${overList.map(x => `<div class="modal-item"><strong>Overspeed: Bus ${x.number}</strong>${x.reg} at ${x.speed} km/h (limit ${x.limit})</div>`).join("")}
+          <div class="modal-actions"><button class="modal-btn" onclick="closeModal()">Close</button></div>`;
+      } else if (type === "buspass") {
+        m.innerHTML = `<h3>Student Bus Pass</h3><p>Institute: MVIT, Puducherry<br>Register No: 2024-MVIT-084<br>Pinned Bus: ${b ? `Bus ${b.number} (${b.reg})` : 'Waiting...'}<br>Route: ${b ? b.route : '--'}</p><div class="modal-actions"><button class="modal-btn" onclick="closeModal()">Close</button></div>`;
+      } else if (type === "contact") {
+        m.innerHTML = `<h3>Ramesh K. (Bus Incharge)</h3><p>Transport Department, MVIT<br>Phone: +91 98400 00000</p><div class="modal-actions"><button class="modal-btn" onclick="closeModal()">Close</button></div>`;
+      } else if (type === "mapsettings") {
+        m.innerHTML = `<h3>Map Settings</h3><p>Live WebSocket: <strong>wss://map.ridemap365.in/bus/mvit</strong><br>Speed limit: <strong>60 km/h</strong></p><div class="modal-actions"><button class="modal-btn" onclick="closeModal()">Done</button></div>`;
+      } else if (type === "howtouse") {
+        m.innerHTML = `<h3>How to Use</h3><p>Live buses stream directly from RideMap365. Pin any bus from Routes, swipe the Pinned Bus card, or press Track to follow it on the map.</p><div class="modal-actions"><button class="modal-btn" onclick="closeModal()">Got it</button></div>`;
+      } else if (type === "privacy") {
+        m.innerHTML = `<h3>Privacy Policy</h3><p>Location is used only while RideMap is open to display the MVIT live bus map.</p><div class="modal-actions"><button class="modal-btn" onclick="closeModal()">Close</button></div>`;
+      } else {
+        m.innerHTML = `<h3>Logout</h3><p>Sign out of RideMap?</p><div class="modal-actions"><button class="modal-btn" onclick="closeModal()">Close</button></div>`;
+      }
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+    function closeModal() { document.getElementById("modalBackdrop").classList.remove("open"); }
+
+    connectWs();
+  </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Android / Gradle build outputs
+*.iml
+*.apk
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local machine config & secrets (keep API keys out of Git!)
+local.properties
+*.keystore
+*.jks
+
+# IDE
+.idea/
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
