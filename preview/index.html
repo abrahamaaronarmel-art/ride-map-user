@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RideMap — Live MVIT Feed</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-top: #1A242B;
@@ -31,10 +34,121 @@
       --poster-dark: #1A2329;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+        body.light-theme {
+      --bg-top: #F4F7F9;
+      --bg-bottom: #E8EEF2;
+      --card: #FFFFFF;
+      --sheet-matte: #FFFFFF;
+      --card-elevated: #EDF2F6;
+      --border: #CFD8DF;
+      --divider: #DCE4EA;
+      --text-primary: #141B20;
+      --text-secondary: #4E5D68;
+      --text-muted: #768591;
+      background: #E2E8ED;
+    }
+    body.light-theme .phone-frame { border-color: #C4CFD7; }
+    body.light-theme .logo-pill,
+    body.light-theme .top-icon-btn,
+    body.light-theme .search-bar,
+    body.light-theme .route-card,
+    body.light-theme .board-summary,
+    body.light-theme .poster-frame,
+    body.light-theme .profile-header,
+    body.light-theme .profile-row,
+    body.light-theme .logout-btn,
+    body.light-theme .bottom-nav,
+    body.light-theme .ctrl-3d-btn:not(.active),
+    body.light-theme .ctrl-circle,
+    body.light-theme .zoom-pill,
+    body.light-theme .modal { border-color: var(--border); }
+    body.light-theme .logo-pill { background: #1E272E; border-color: #2E3B44; }
+    body.light-theme .gs-screen { background: #F7F9FB; }
+    body.light-theme .gs-row:hover { background: rgba(20, 27, 32, 0.04); }
+    body.light-theme .toggle-switch { background: #C2CBD3; }
+    body.light-theme .toggle-switch.on { background: #74C419; }
+    body.light-theme .ms-group-card { background: #FFFFFF; border-color: var(--border); }
+    body.light-theme .duration-trigger,
+    body.light-theme .duration-menu { border-color: var(--border); }
+    body.light-theme .tile-label { background: #E3EAF0; color: #141B20; }
+    body.light-theme .notch { background: #141B20; }
+    body.light-theme .modal-backdrop { background: rgba(20, 27, 32, 0.45); }
+    body.light-theme .toast-banner,
+    body.light-theme .track-toast { background: rgba(255,255,255,0.97); color: #141B20; }
+    .bottom-nav.hidden-auth { display: none; }
+
+    /* GENERAL SETTINGS (exact minimal layout from reference screenshot) */
+    .gs-screen { background: #1A232A; }
+    .gs-header { display: flex; align-items: center; justify-content: center; position: relative; padding: 13px 16px; background: #1A232A; border-bottom: 1px solid #2B3741; }
+    body.light-theme .gs-header { border-bottom-color: var(--divider); background: #FFFFFF; }
+    .gs-back-btn { position: absolute; left: 10px; width: 38px; height: 38px; border-radius: 50%; background: transparent; border: none; color: var(--green); display: grid; place-items: center; cursor: pointer; }
+    .gs-title { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+    .gs-list { flex: 1; overflow-y: auto; padding: 4px 0 112px; }
+    .gs-list::-webkit-scrollbar { width: 0; }
+    .gs-row { width: 100%; background: transparent; border: none; color: inherit; text-align: left; display: flex; align-items: center; gap: 13px; padding: 11px 16px; cursor: pointer; transition: background 0.14s ease; border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .gs-row:hover { background: rgba(255,255,255,0.04); }
+    .gs-icon { width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0; display: grid; place-items: center; background: #25323B; border: 1px solid #354550; color: var(--green); }
+    .gs-row.danger .gs-icon { background: #332326; border-color: #523236; color: #EA6B5E; }
+    body.light-theme .gs-icon { background: #E9F2DE; border-color: #C8DCA9; color: #4A7D0A; }
+    body.light-theme .gs-row.danger .gs-icon { background: #FCE8E6; border-color: #F2C0BB; color: #C53929; }
+    body.light-theme .gs-row { border-bottom-color: rgba(20, 27, 32, 0.05); }
+    .gs-text { flex: 1; min-width: 0; }
+    .gs-text strong { display: block; font-size: 14.5px; font-weight: 700; color: var(--text-primary); line-height: 1.22; }
+    .gs-text span { display: block; font-size: 11.5px; color: #9DAAB4; margin-top: 2px; line-height: 1.3; }
+    body.light-theme .gs-text span { color: var(--text-secondary); }
+    .gs-row.danger .gs-icon,
+    .gs-row.danger .gs-text strong { color: #EA6B5E; }
+
+    /* Minimal iOS/Material Pill Toggle Switch */
+    .toggle-switch { width: 46px; height: 27px; border-radius: 999px; background: #CFD8DF; position: relative; flex-shrink: 0; border: none; cursor: pointer; transition: background 0.18s ease; padding: 0; }
+    .toggle-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #FFFFFF; transition: transform 0.18s ease; }
+    .toggle-switch.on { background: #82DB1C; }
+    .toggle-switch.on::after { transform: translateX(19px); }
+
+    /* Sub-pages (Commute, Contacts, Feedback, About) */
+    .sub-body { flex: 1; overflow-y: auto; padding: 16px 16px 104px; display: flex; flex-direction: column; gap: 14px; }
+    .sub-body::-webkit-scrollbar { width: 0; }
+    .sub-card { background: var(--card); border: 1px solid var(--divider); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .sub-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 4px; display: block; }
+    .sub-input, .sub-select, .sub-textarea { width: 100%; padding: 11px 12px; border-radius: 10px; background: var(--card-elevated); border: 1px solid var(--border); color: var(--text-primary); font-size: 13.5px; outline: none; }
+    .sub-textarea { min-height: 110px; resize: vertical; }
+    .sub-primary-btn { width: 100%; height: 44px; border-radius: 10px; background: var(--green); border: 1px solid var(--green-border); color: var(--green-dark-text); font-size: 14px; font-weight: 700; cursor: pointer; }
+    .sub-secondary-btn { height: 38px; padding: 0 14px; border-radius: 10px; background: var(--card-elevated); border: 1px solid var(--border); color: var(--text-primary); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .sub-danger-btn { height: 38px; padding: 0 14px; border-radius: 10px; background: transparent; border: 1px solid var(--alert-red); color: var(--alert-red); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .sub-note { font-size: 11.5px; color: var(--text-muted); line-height: 1.45; }
+    .contact-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--divider); }
+    .contact-meta { min-width: 0; flex: 1; }
+    .contact-meta strong { display: block; font-size: 14px; color: var(--text-primary); }
+    .contact-meta span { display: block; font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
+    .contact-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .contact-pill { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; text-decoration: none; border: 1px solid var(--border); background: var(--card-elevated); color: var(--text-primary); }
+    .contact-pill.wa { background: #1F5B32; border-color: #2E854A; color: #FFFFFF; }
+    .fb-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .fb-cat { padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-elevated); color: var(--text-primary); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .fb-cat.active { background: var(--green); border-color: var(--green-border); color: var(--green-dark-text); font-weight: 700; }
+    .ms-group-title { font-size: 13px; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px; }
+    .ms-group-card { background: var(--card); border: 1px solid var(--divider); border-radius: 14px; padding: 4px 14px; }
+    .ms-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--divider); }
+    .ms-toggle-row:last-child { border-bottom: none; }
+    .ms-toggle-meta { flex: 1; min-width: 0; }
+    .ms-toggle-meta strong { display: block; font-size: 14px; color: var(--text-primary); }
+    .ms-toggle-meta span { display: block; font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; line-height: 1.3; }
+    .ms-info-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--divider); font-size: 13px; }
+    .ms-info-row:last-child { border-bottom: none; }
+    .ms-info-row span { color: var(--text-secondary); }
+    .ms-info-row strong { color: var(--text-primary); font-weight: 700; text-align: right; }
+
+    /* Login Gate after Logout */
+    .login-screen { background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%); align-items: center; justify-content: center; padding: 28px 22px; gap: 18px; }
+    .login-card { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 22px 18px; display: flex; flex-direction: column; gap: 14px; }
+    .login-card h2 { font-size: 20px; color: var(--text-primary); }
+    .login-card p { font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+    button, input, select, textarea { font-family: inherit; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: "Plus Jakarta Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
       background: #0F1418;
       color: var(--text-primary);
       min-height: 100vh;
@@ -77,6 +191,7 @@
 
     .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; position: relative; z-index: 25; }
     .logo-pill { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; background: var(--card); border: 1px solid #394751; }
+    .ridemap-logo { height: 22px; width: auto; display: block; }
     .logo-wordmark { font-size: 15px; font-weight: 800; letter-spacing: 0.6px; }
     .logo-wordmark .ride { color: var(--green); }
     .logo-wordmark .map { color: var(--text-primary); }
@@ -91,18 +206,39 @@
     .search-bar input::placeholder { color: var(--text-muted); }
     .filter-icon-btn { background: none; border: none; color: var(--text-secondary); cursor: pointer; display: grid; place-items: center; }
 
-    .conn-pill {
+    /* 3D status card docked cleanly at top-left (never slides off the map on zoom/pan) */
+    .bus-3d-status {
       position: relative; z-index: 25;
       align-self: flex-start;
-      margin: 2px 0 0 16px;
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 10px; border-radius: 999px;
-      background: rgba(33,43,50,0.95); border: 1px solid #394751;
-      font-size: 10.5px; font-weight: 600; color: var(--text-primary);
+      margin: 6px 0 0 16px;
+      display: none; align-items: center; gap: 9px;
+      padding: 6px 11px 6px 7px;
+      border-radius: 14px;
+      background: rgba(42, 51, 59, 0.96);
+      border: 1px solid var(--border);
     }
-    .conn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--status-idle); }
-    .conn-dot.live { background: var(--green); }
-    .conn-dot.err { background: var(--alert-red); }
+    .bus-3d-status.show { display: inline-flex; }
+    .bus-3d-icon-wrap {
+      width: 40px; height: 32px;
+      display: grid; place-items: center;
+    }
+    .bus-3d-meta { line-height: 1.2; }
+    .bus-3d-meta strong { display: block; font-size: 12px; color: var(--text-primary); }
+    .bus-3d-meta span { font-size: 10px; font-weight: 700; color: var(--text-secondary); }
+    .ctrl-3d-btn {
+      width: 44px; height: 36px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid #394751;
+      color: var(--text-primary);
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+    .ctrl-3d-btn.active {
+      background: var(--green);
+      border-color: var(--green-border);
+      color: var(--green-dark-text);
+    }
 
     .scroll-area { flex: 1; overflow-y: auto; padding: 6px 16px 104px; display: flex; flex-direction: column; gap: 12px; }
     .scroll-area::-webkit-scrollbar { width: 0; }
@@ -111,6 +247,10 @@
     .map-screen { background: #EEF3EE; }
     .map-frame-wrap { position: absolute; inset: 0; z-index: 1; }
     .map-iframe { width: 100%; height: 100%; border: 0; filter: saturate(0.70) contrast(0.97) brightness(1.02); }
+    .map-iframe.tile-dark { filter: invert(0.92) hue-rotate(180deg) saturate(0.55) brightness(0.88) contrast(0.95); }
+    .map-iframe.tile-satellite { filter: saturate(0.95) contrast(1.02) brightness(0.98); }
+    .map-screen.tile-dark { background: #141B20; }
+    .map-screen.tile-satellite { background: #182226; }
 
     .live-pin-chip {
       position: absolute; left: 50%; top: 43%; transform: translate(-50%, -50%);
@@ -179,9 +319,14 @@
     .speed-inline-pill { padding: 4px 8px; border-radius: 8px; background: var(--card-elevated); border: 1px solid var(--border); color: var(--text-primary); font-size: 10.5px; font-weight: 600; white-space: nowrap; }
     .speed-inline-pill.over { border-color: var(--alert-red); color: var(--alert-red); }
     .dyn-status-pill { padding: 4px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; flex-shrink: 0; }
-    .dyn-status-pill.Running { background: var(--status-running); color: var(--green-dark-text); }
-    .dyn-status-pill.Idle { background: var(--status-idle); color: #FFFFFF; }
-    .dyn-status-pill.Offline { background: var(--status-offline); color: #FFFFFF; }
+    .dyn-status-pill.MOVING { background: var(--status-running); color: var(--green-dark-text); }
+    .dyn-status-pill.CAMPUS { background: #1D4D6B; color: #FFFFFF; }
+    .dyn-status-pill.IDLE { background: var(--status-idle); color: #FFFFFF; }
+    .dyn-status-pill.OFFLINE { background: var(--status-offline); color: #FFFFFF; }
+    .dyn-status-pill.UNKNOWN { background: #43505B; color: #F5F8FA; }
+    .live-pin-circle.moving { background: var(--green); color: var(--green-dark-text); }
+    .live-pin-circle.campus { background: #1D4D6B; color: #FFFFFF; }
+    .live-pin-circle.unknown { background: #43505B; color: #FFFFFF; }
 
     .info-two-col { display: flex; align-items: center; gap: 12px; margin-top: 7px; font-size: 12px; color: var(--text-primary); font-weight: 500; }
     .info-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -199,14 +344,17 @@
     @keyframes spin { to { transform: rotate(360deg); } }
 
     /* ROUTES */
-    .segmented-tabs { margin: 2px 16px 6px; height: 42px; border-radius: 22px; background: var(--card); border: 1px solid #394751; display: flex; overflow: hidden; }
-    .seg-tab { flex: 1; border: none; background: transparent; color: var(--text-secondary); font-size: 11.5px; cursor: pointer; position: relative; font-weight: 500; white-space: nowrap; }
-    .seg-tab.active { color: var(--green); font-weight: 600; }
-    .seg-tab.active::after { content: ""; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 40px; height: 3px; background: var(--green); border-radius: 2px 2px 0 0; }
+    .segmented-tabs { margin: 2px 0 6px; padding: 0 8px; height: 54px; background: transparent; border-bottom: 1px solid var(--divider); display: flex; }
+    .seg-tab { flex: 1; border: none; background: transparent; color: var(--text-secondary); cursor: pointer; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; }
+    .seg-tab .seg-label { font-size: 11px; font-weight: 500; line-height: 1.1; }
+    .seg-tab .seg-count { font-size: 15px; font-weight: 800; color: var(--text-primary); line-height: 1.1; }
+    .seg-tab.active .seg-label { color: var(--green); font-weight: 700; }
+    .seg-tab.active .seg-count { color: var(--green); }
+    .seg-tab.active::after { content: ""; position: absolute; bottom: -1px; left: 0; right: 0; height: 2.5px; background: var(--green); }
 
-    .route-card { background: var(--card); border: 1px solid #394751; border-radius: 16px; padding: 12px; display: flex; align-items: center; gap: 11px; cursor: pointer; }
+    .route-card { background: var(--card); border: 1px solid #394751; border-radius: 16px; padding: 10px 11px; display: flex; align-items: center; gap: 9px; cursor: pointer; }
     .route-card.pinned { background: var(--green-tint); border: 1.5px solid var(--green-border); }
-    .bus-thumb { width: 58px; height: 52px; border-radius: 10px; overflow: hidden; flex-shrink: 0; background: #2B3740; }
+    .bus-thumb { width: 50px; height: 48px; border-radius: 10px; overflow: hidden; flex-shrink: 0; background: #2B3740; }
     .bus-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .route-body { flex: 1; min-width: 0; }
     .route-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -217,8 +365,26 @@
     .route-status-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; font-weight: 600; }
     .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
     .priority-tag { background: var(--green); color: var(--green-dark-text); border-radius: 999px; padding: 2px 8px; font-size: 10px; font-weight: 700; margin-left: 4px; }
-    .card-pin-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--card-elevated); color: var(--text-secondary); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+    .route-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+    .card-pin-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: var(--card-elevated); color: var(--text-secondary); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
     .card-pin-btn.active { background: var(--green); border-color: var(--green-border); color: var(--green-dark-text); }
+    .route-track-btn { display: inline-flex; align-items: center; gap: 3px; height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--green-border); background: var(--green); color: var(--green-dark-text); font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .route-track-btn.disabled { opacity: 0.45; background: var(--card-elevated); border-color: var(--border); color: var(--text-secondary); }
+
+    .track-toast {
+      position: absolute; left: 50%; top: 112px; transform: translateX(-50%) translateY(-6px);
+      z-index: 55; pointer-events: none;
+      max-width: calc(100% - 32px);
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(42, 51, 59, 0.96);
+      border: 1px solid var(--green-border);
+      color: var(--text-primary);
+      font-size: 11px; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      opacity: 0; transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .track-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .track-toast.err { border-color: var(--alert-red); color: #FFD8D3; }
 
     /* BOARD / SERVICES / PROFILE */
     .board-heading { font-size: 21px; font-weight: 700; padding: 2px 0; }
@@ -267,6 +433,32 @@
     .logout-wrap { display: flex; justify-content: flex-end; margin-top: 28px; }
     .logout-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid #394751; border-radius: 12px; padding: 10px 18px; color: var(--alert-red); font-size: 14.5px; font-weight: 600; cursor: pointer; }
 
+        /* MAP SETTINGS PAGE */
+    .settings-header { display: flex; align-items: center; justify-content: center; position: relative; padding: 14px 16px; background: var(--card); border-bottom: 1px solid var(--divider); }
+    .settings-back-btn { position: absolute; left: 12px; width: 38px; height: 38px; border-radius: 50%; background: transparent; border: none; color: var(--green); display: grid; place-items: center; cursor: pointer; }
+    .settings-title { font-size: 20px; font-weight: 700; color: var(--green); letter-spacing: 0.2px; }
+    .settings-body { flex: 1; overflow-y: auto; padding: 20px 16px 104px; display: flex; flex-direction: column; gap: 26px; }
+    .settings-body::-webkit-scrollbar { width: 0; }
+    .settings-section-title { font-size: 16.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 14px; }
+    .tile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .tile-card { border-radius: 12px; overflow: hidden; background: var(--card-elevated); border: 1.5px solid transparent; cursor: pointer; padding: 0; text-align: left; display: flex; flex-direction: column; }
+    .tile-card.active { border-color: var(--green-border); }
+    .tile-preview { width: 100%; height: 84px; display: block; overflow: hidden; }
+    .tile-preview svg { width: 100%; height: 100%; display: block; }
+    .tile-label { padding: 8px 10px; font-size: 13px; font-weight: 600; color: var(--text-primary); background: #2D343D; }
+    .tile-card.active .tile-label { background: var(--green); color: var(--green-dark-text); font-weight: 700; }
+    .duration-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+    .duration-heading { font-size: 15.5px; font-weight: 600; color: var(--text-primary); line-height: 1.3; padding-top: 10px; width: 112px; flex-shrink: 0; }
+    .duration-select-wrap { flex: 1; position: relative; }
+    .duration-trigger { width: 100%; height: 46px; padding: 0 14px; border-radius: 10px; background: var(--card); border: 1px solid #6E7B86; color: var(--text-primary); font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+    .duration-trigger svg { color: var(--text-primary); transition: transform 0.18s ease; }
+    .duration-trigger.open svg { transform: rotate(180deg); }
+    .duration-menu { display: none; margin-top: 8px; border-radius: 10px; background: var(--card); border: 1px solid #6E7B86; overflow-y: auto; max-height: 224px; }
+    .duration-menu.open { display: block; }
+    .duration-option { width: 100%; padding: 13px 16px; background: transparent; border: none; color: var(--text-primary); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+    .duration-option.active { color: var(--green); background: var(--green-tint); }
+    .duration-option:hover { background: var(--card-elevated); }
+
     .bottom-nav { position: absolute; left: 16px; right: 16px; bottom: 12px; height: 64px; border-radius: 28px; background: var(--card); border: 1px solid #394751; display: flex; align-items: center; padding: 0 8px; z-index: 40; }
     .nav-btn { flex: 1; height: 100%; background: transparent; border: none; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; cursor: pointer; position: relative; }
     .nav-btn.active { color: var(--green); font-weight: 600; }
@@ -297,6 +489,7 @@
     </div>
 
     <div class="screens">
+      <div class="track-toast" id="trackToast"></div>
       <!-- MAP SCREEN -->
       <section class="screen map-screen active" id="screen-map">
         <div class="map-frame-wrap">
@@ -304,23 +497,13 @@
             id="googleMapFrame"
             class="map-iframe"
             title="Live Google Map"
-            src="https://maps.google.com/maps?q=11.9226,79.6269&z=16&output=embed"
+            src="https://maps.google.com/maps?ll=11.9226,79.6269&z=16&t=m&output=embed"
           ></iframe>
-        </div>
-
-        <div class="live-pin-chip" id="livePinChip" style="display:none;">
-          <span class="live-pin-circle" id="livePinCircle">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4 16c0 .88.39 1.67 1 2.22V20a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h8v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4S4 2.5 4 6v10z"/></svg>
-          </span>
-          <span class="live-pin-label" id="livePinLabel">Bus --</span>
         </div>
 
         <div class="top-bar">
           <div class="logo-pill" id="logoPillSlot1"></div>
-          <button class="top-icon-btn" onclick="switchTab('notification')" aria-label="Notification">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
-            <span class="dot"></span>
-          </button>
+          <button class="top-icon-btn" onclick="switchTab('notification')" aria-label="Notification" id="notifBtnSlot1"></button>
         </div>
 
         <div class="search-bar">
@@ -331,9 +514,12 @@
           </button>
         </div>
 
-        <div class="conn-pill" id="connPill">
-          <span class="conn-dot" id="connDot"></span>
-          <span id="connText">Connecting live feed...</span>
+        <div class="bus-3d-status" id="bus3dStatus">
+          <div class="bus-3d-icon-wrap" id="bus3dIconWrap"></div>
+          <div class="bus-3d-meta">
+            <strong id="bus3dTitle">Bus --</strong>
+            <span id="bus3dSub">-- · -- km/h</span>
+          </div>
         </div>
 
         <div class="speed-limit-sign" id="speedLimitSign" style="display:none;">
@@ -343,7 +529,8 @@
         </div>
 
         <div class="map-controls" id="mapControls">
-          <button class="ctrl-circle" onclick="centerOnPinned(true)" title="Center on pinned bus">
+          <button class="ctrl-3d-btn" id="btn3D" onclick="toggle3DMap()" title="Toggle 3D Map View">3D</button>
+          <button class="ctrl-circle" onclick="trackPinnedBus()" title="Show pinned bus location">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8a4 4 0 1 0 4 4 4 4 0 0 0-4-4zm8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 7-7 7 7 0 0 1-7 7z"/></svg>
           </button>
           <div class="zoom-pill">
@@ -359,14 +546,15 @@
 
           <div class="sheet-expandable">
             <div class="pill-row">
-              <button class="mini-pill active" onclick="centerOnPinned(true)">
+              <button class="mini-pill active" onclick="trackPinnedBus()">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M16 9V4h1V2H7v2h1v5l-2 2v2h5v7l1 1 1-1v-7h5v-2l-2-2z"/></svg>
                 Pinned Bus
               </button>
               <button class="mini-pill" onclick="goToRoutesFilter('All')">All</button>
-              <button class="mini-pill" onclick="goToRoutesFilter('Running')">Running</button>
-              <button class="mini-pill" onclick="goToRoutesFilter('Idle')">Idle</button>
-              <button class="mini-pill" onclick="goToRoutesFilter('Offline')">Offline</button>
+              <button class="mini-pill" onclick="goToRoutesFilter('MOVING')">Moving</button>
+              <button class="mini-pill" onclick="goToRoutesFilter('CAMPUS')">Campus</button>
+              <button class="mini-pill" onclick="goToRoutesFilter('IDLE')">Idle</button>
+              <button class="mini-pill" onclick="goToRoutesFilter('OFFLINE')">Offline</button>
             </div>
             <div class="sheet-divider"></div>
           </div>
@@ -410,7 +598,7 @@
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24 11.36 11.36 0 0 0 3.58.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.36 11.36 0 0 0 .57 3.58 1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
                     Call
                   </a>
-                  <button class="oval-btn track" id="trackBtn" onclick="toggleFollow()">
+                  <button class="oval-btn track" id="trackBtn" onclick="trackPinnedBus()">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8a4 4 0 1 0 4 4 4 4 0 0 0-4-4zm8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 7-7 7 7 0 0 1-7 7z"/></svg>
                     <span id="trackBtnLabel">Track</span>
                   </button>
@@ -425,10 +613,7 @@
       <section class="screen" id="screen-routes">
         <div class="top-bar">
           <div class="logo-pill" id="logoPillSlot2"></div>
-          <button class="top-icon-btn" onclick="switchTab('notification')" aria-label="Notification">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
-            <span class="dot"></span>
-          </button>
+          <button class="top-icon-btn" onclick="switchTab('notification')" aria-label="Notification" id="notifBtnSlot2"></button>
         </div>
 
         <div class="search-bar">
@@ -440,10 +625,11 @@
         </div>
 
         <div class="segmented-tabs">
-          <button class="seg-tab active" data-filter="All" onclick="setFilter('All')" id="tabAll">All (0)</button>
-          <button class="seg-tab" data-filter="Running" onclick="setFilter('Running')" id="tabRunning">Running (0)</button>
-          <button class="seg-tab" data-filter="Idle" onclick="setFilter('Idle')" id="tabIdle">Idle (0)</button>
-          <button class="seg-tab" data-filter="Offline" onclick="setFilter('Offline')" id="tabOffline">Offline (0)</button>
+          <button class="seg-tab active" data-filter="All" onclick="setFilter('All')" id="tabAll"><span class="seg-label">All</span><span class="seg-count" id="cntAll">0</span></button>
+          <button class="seg-tab" data-filter="MOVING" onclick="setFilter('MOVING')" id="tabMOVING"><span class="seg-label">Moving</span><span class="seg-count" id="cntMOVING">0</span></button>
+          <button class="seg-tab" data-filter="CAMPUS" onclick="setFilter('CAMPUS')" id="tabCAMPUS"><span class="seg-label">Campus</span><span class="seg-count" id="cntCAMPUS">0</span></button>
+          <button class="seg-tab" data-filter="IDLE" onclick="setFilter('IDLE')" id="tabIDLE"><span class="seg-label">Idle</span><span class="seg-count" id="cntIDLE">0</span></button>
+          <button class="seg-tab" data-filter="OFFLINE" onclick="setFilter('OFFLINE')" id="tabOFFLINE"><span class="seg-label">No Data</span><span class="seg-count" id="cntOFFLINE">0</span></button>
         </div>
 
         <div class="scroll-area" id="routesList">
@@ -455,10 +641,7 @@
       <section class="screen" id="screen-board">
         <div class="top-bar">
           <div class="logo-pill" id="logoPillSlot3"></div>
-          <button class="top-icon-btn" onclick="switchTab('notification')" aria-label="Notification">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span class="dot red"></span>
-          </button>
+          <button class="top-icon-btn" onclick="switchTab('notification')" aria-label="Notification" id="notifBtnSlot3"></button>
         </div>
         <div class="scroll-area">
           <h2 class="board-heading">Board</h2>
@@ -483,10 +666,6 @@
       <section class="screen" id="screen-notification">
         <div class="top-bar">
           <div class="logo-pill" id="logoPillSlot4"></div>
-          <button class="top-icon-btn square" aria-label="Notification">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span class="dot"></span>
-          </button>
         </div>
         <div class="scroll-area" id="notificationsFeed" style="padding-top:8px; gap:12px;">
           <div class="loading-state"><div class="spinner"></div><span>Waiting for live bus notifications...</span></div>
@@ -497,7 +676,16 @@
       <section class="screen" id="screen-profile">
         <div class="top-bar">
           <div class="logo-pill" id="logoPillSlot5"></div>
-          <button class="top-icon-btn" onclick="openModal('mapsettings')">⚙</button>
+          <button class="top-icon-btn" onclick="switchTab('generalsettings')" aria-label="Settings" title="Settings">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5.5 3.5h2.4l1.1 3.4-.9 1.6v8.2H5.3V8.5l-.9-1.6 1.1-3.4z"/>
+              <path d="M3.2 16.7h7"/>
+              <path d="M4.2 16.7V21h5v-4.3"/>
+              <path d="M14.3 4.1a4.2 4.2 0 0 0 0 7.1V21h4.1v-9.8a4.2 4.2 0 0 0 0-7.1l-.9 3.6h-2.3l-.9-3.6z"/>
+              <path d="M14.3 13.7h4.1"/>
+              <path d="M3.2 21h16.9"/>
+            </svg>
+          </button>
         </div>
         <div class="scroll-area" style="gap:14px;">
           <div class="profile-header">
@@ -519,10 +707,381 @@
               <div class="reg-pill">Register Number: 2024-MVIT-084</div>
             </div>
           </div>
-          <div class="profile-row" onclick="openModal('mapsettings')"><span>Map Settings</span><span style="flex:0;color:#B4C0C9;">›</span></div>
+          <div class="profile-row" onclick="switchTab('mapsettings')"><span>Map Settings</span><span style="flex:0;color:#B4C0C9;">›</span></div>
           <div class="profile-row" onclick="openModal('howtouse')"><span>How to Use</span><span style="flex:0;color:#B4C0C9;">›</span></div>
           <div class="profile-row" onclick="openModal('privacy')"><span>Privacy Policy</span><span style="flex:0;color:#B4C0C9;">›</span></div>
           <div class="logout-wrap"><button class="logout-btn" onclick="openModal('logout')">Logout</button></div>
+        </div>
+      </section>
+
+            <!-- MAP SETTINGS SCREEN -->
+      <section class="screen" id="screen-mapsettings">
+        <div class="settings-header">
+          <button class="settings-back-btn" onclick="switchTab('profile')" aria-label="Back to Profile">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h2 class="settings-title">Map Settings</h2>
+        </div>
+
+        <div class="settings-body">
+          <div>
+            <div class="settings-section-title">Map Tiles</div>
+            <div class="tile-grid">
+              <button class="tile-card" id="tileCard-light" onclick="setMapTile('light')">
+                <div class="tile-preview">
+                  <svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="110" height="84" fill="#F2F0E8"/>
+                    <rect x="0" y="0" width="38" height="28" fill="#D2EBD3"/>
+                    <rect x="74" y="42" width="36" height="42" fill="#D8EDDA"/>
+                    <path d="M0 36 L110 26" stroke="#FFFFFF" stroke-width="7"/>
+                    <path d="M24 0 L40 84" stroke="#FFFFFF" stroke-width="6"/>
+                    <path d="M70 0 L60 84" stroke="#F8E2A1" stroke-width="5"/>
+                    <path d="M0 64 L110 56" stroke="#FFFFFF" stroke-width="5"/>
+                    <path d="M24 0 L40 84" stroke="#D9E2E6" stroke-width="1"/>
+                    <circle cx="28" cy="18" r="4.2" fill="#2E9C6F"/>
+                    <circle cx="94" cy="40" r="4.2" fill="#2B7DE9"/>
+                    <circle cx="14" cy="46" r="4.2" fill="#2B7DE9"/>
+                  </svg>
+                </div>
+                <div class="tile-label">Light</div>
+              </button>
+
+              <button class="tile-card" id="tileCard-dark" onclick="setMapTile('dark')">
+                <div class="tile-preview">
+                  <svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="110" height="84" fill="#0B0E11"/>
+                    <rect x="0" y="0" width="38" height="28" fill="#11161B"/>
+                    <rect x="74" y="42" width="36" height="42" fill="#10151A"/>
+                    <path d="M0 36 L110 26" stroke="#1E252D" stroke-width="5"/>
+                    <path d="M24 0 L40 84" stroke="#1C232A" stroke-width="4.5"/>
+                    <path d="M70 0 L60 84" stroke="#252D36" stroke-width="3.5"/>
+                    <path d="M0 64 L110 56" stroke="#1A2026" stroke-width="3.5"/>
+                    <path d="M12 0 L12 84 M48 0 L52 84 M88 0 L84 84" stroke="#14191F" stroke-width="1.5"/>
+                  </svg>
+                </div>
+                <div class="tile-label">Dark</div>
+              </button>
+
+              <button class="tile-card" id="tileCard-satellite" onclick="setMapTile('satellite')">
+                <div class="tile-preview">
+                  <svg viewBox="0 0 110 84" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="110" height="84" fill="#4E5B4A"/>
+                    <rect x="0" y="0" width="44" height="34" fill="#636C52"/>
+                    <rect x="44" y="0" width="34" height="26" fill="#435240"/>
+                    <rect x="78" y="0" width="32" height="42" fill="#6E664E"/>
+                    <rect x="0" y="34" width="56" height="50" fill="#475447"/>
+                    <rect x="56" y="42" width="54" height="42" fill="#3D4C3E"/>
+                    <path d="M0 36 L110 26" stroke="#8C8C80" stroke-width="2.5"/>
+                    <path d="M24 0 L40 84" stroke="#9B998B" stroke-width="2"/>
+                    <path d="M70 0 L60 84" stroke="#B5AE96" stroke-width="2.5"/>
+                    <circle cx="28" cy="18" r="4" fill="#2E9C6F"/>
+                    <circle cx="96" cy="40" r="4" fill="#2B7DE9"/>
+                  </svg>
+                </div>
+                <div class="tile-label">Satellite</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="duration-row">
+            <div class="duration-heading">Smooth<br>Duration</div>
+            <div class="duration-select-wrap">
+              <button class="duration-trigger" id="durationTrigger" onclick="toggleDurationMenu()" aria-expanded="false">
+                <span id="durationValueLabel">12 seconds</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+              </button>
+              <div class="duration-menu" id="durationMenu">
+                <button class="duration-option" data-sec="12" onclick="setSmoothDuration(12)">12 seconds</button>
+                <button class="duration-option" data-sec="10" onclick="setSmoothDuration(10)">10 seconds</button>
+                <button class="duration-option" data-sec="8" onclick="setSmoothDuration(8)">8 seconds</button>
+                <button class="duration-option" data-sec="6" onclick="setSmoothDuration(6)">6 seconds</button>
+                <button class="duration-option" data-sec="4" onclick="setSmoothDuration(4)">4 seconds</button>
+                <button class="duration-option" data-sec="2" onclick="setSmoothDuration(2)">2 seconds</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="ms-group-title">Live Tracking</div>
+            <div class="ms-group-card">
+              <div class="ms-toggle-row">
+                <div class="ms-toggle-meta"><strong>Live Bus Tracking</strong><span>Stream real-time bus GPS updates</span></div>
+                <button class="toggle-switch" id="msTogLiveTracking" onclick="toggleMapSetting('liveTrackingEnabled')" aria-label="Live Bus Tracking"></button>
+              </div>
+              <div class="ms-toggle-row">
+                <div class="ms-toggle-meta"><strong>Show Bus Marker</strong><span>Display standard Google Maps pin at bus GPS</span></div>
+                <button class="toggle-switch" id="msTogShowMarker" onclick="toggleMapSetting('showBusMarker')" aria-label="Show Bus Marker"></button>
+              </div>
+              <div class="ms-toggle-row">
+                <div class="ms-toggle-meta"><strong>Auto Map Centering</strong><span>Keep tracked bus centered as it travels</span></div>
+                <button class="toggle-switch" id="msTogAutoCenter" onclick="toggleMapSetting('autoCenterMap')" aria-label="Auto Map Centering"></button>
+              </div>
+              <div class="ms-toggle-row">
+                <div class="ms-toggle-meta"><strong>Location Updates</strong><span>Automatically refresh map coordinates</span></div>
+                <button class="toggle-switch" id="msTogLocUpdates" onclick="toggleMapSetting('locationUpdatesEnabled')" aria-label="Location Updates"></button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="ms-group-title">Location Settings</div>
+            <div class="sub-card">
+              <div class="ms-info-row" style="padding:2px 0;">
+                <span>GPS Permission</span>
+                <strong id="msGpsPermStatus">Checking...</strong>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="sub-secondary-btn" style="flex:1;" onclick="requestUserGpsAccess()">Enable GPS</button>
+                <button class="sub-primary-btn" style="flex:1;height:38px;font-size:13px;" onclick="recenterToUserLocation()">Recenter to Me</button>
+              </div>
+              <div class="sub-note" id="msGpsStatusNote">Uses your browser GPS only when requested.</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="ms-group-title">Map Display</div>
+            <div class="ms-group-card">
+              <div class="ms-toggle-row">
+                <div class="ms-toggle-meta"><strong>Bus Route Lines</strong><span>Saved preference for route path overlay</span></div>
+                <button class="toggle-switch" id="msTogRouteLines" onclick="toggleMapSetting('showRouteLines')" aria-label="Bus Route Lines"></button>
+              </div>
+              <div class="ms-toggle-row">
+                <div class="ms-toggle-meta"><strong>Bus Stops</strong><span>Saved preference for stop markers</span></div>
+                <button class="toggle-switch" id="msTogBusStops" onclick="toggleMapSetting('showBusStops')" aria-label="Bus Stops"></button>
+              </div>
+              <div class="ms-toggle-row">
+                <div class="ms-toggle-meta"><strong>Destination Marker</strong><span>Saved preference for destination pin</span></div>
+                <button class="toggle-switch" id="msTogDestMarker" onclick="toggleMapSetting('showDestMarker')" aria-label="Destination Marker"></button>
+              </div>
+              <div class="ms-toggle-row">
+                <div class="ms-toggle-meta"><strong>Traffic Layer</strong><span>Saved preference for live traffic layer</span></div>
+                <button class="toggle-switch" id="msTogTraffic" onclick="toggleMapSetting('showTraffic')" aria-label="Traffic Layer"></button>
+              </div>
+            </div>
+            <div class="sub-note" style="margin-top:6px;">Note: These overlay toggles are saved persistently; key-free Google Maps iframe embed cannot render custom route lines, stop pins, or traffic overlays on cross-origin tiles.</div>
+          </div>
+
+          <div>
+            <div class="ms-group-title">Tracking Information</div>
+            <div class="ms-group-card">
+              <div class="ms-info-row"><span>Feed Connection</span><strong id="msInfoConn">Connecting...</strong></div>
+              <div class="ms-info-row"><span>Last Update</span><strong id="msInfoLastUpdate">--</strong></div>
+              <div class="ms-info-row"><span>Tracking Status</span><strong id="msInfoAvail">--</strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+            <!-- GENERAL SETTINGS SCREEN (matches uploaded reference screenshot) -->
+      <section class="screen gs-screen" id="screen-generalsettings">
+        <div class="gs-header">
+          <button class="gs-back-btn" onclick="switchTab('profile')" aria-label="Back to Profile">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h2 class="gs-title">Settings</h2>
+        </div>
+
+        <div class="gs-list">
+          <div class="gs-row" onclick="toggleAppearance()" role="button" tabindex="0">
+            <div class="gs-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.3 3a9 9 0 1 0 8.7 11.2A7.2 7.2 0 0 1 12.3 3z"/><path d="M19 3l.6 1.8L21.4 5.4l-1.8.6L19 7.8l-.6-1.8-1.8-.6 1.8-.6L19 3z"/></svg>
+            </div>
+            <div class="gs-text">
+              <strong>Appearance</strong>
+              <span id="gsAppearanceDesc">Dark mode active • Tap to switch to Light mode</span>
+            </div>
+            <button class="toggle-switch on" id="gsTogTheme" onclick="event.stopPropagation(); toggleAppearance();" aria-label="Toggle theme"></button>
+          </div>
+
+          <button class="gs-row" onclick="openCommutePage()">
+            <div class="gs-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm9 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM6 11V6h12v5H6z"/></svg>
+            </div>
+            <div class="gs-text">
+              <strong>My Commute &amp; Stops</strong>
+              <span id="gsCommuteDesc">No bus pinned yet • Tap to choose your bus</span>
+            </div>
+          </button>
+
+          <div class="gs-row" onclick="toggleArrivalAlert()" role="button" tabindex="0">
+            <div class="gs-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7.58 4.08L6.15 2.65C3.75 4.48 2.17 7.3 2.03 10.5h2a8.445 8.445 0 0 1 3.55-6.42zm12.39 6.42h2c-.15-3.2-1.73-6.02-4.12-7.85l-1.42 1.43a8.495 8.495 0 0 1 3.54 6.42zM18 11c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2v-5zm-6 11c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2z"/></svg>
+            </div>
+            <div class="gs-text">
+              <strong>5-Min Arrival Alert (Push &amp; Sound)</strong>
+              <span id="gsArrivalDesc">Notify with sound 5 mins before your selected boarding stop.</span>
+            </div>
+            <button class="toggle-switch" id="gsTogArrival" onclick="event.stopPropagation(); toggleArrivalAlert();" aria-label="Toggle 5-minute arrival alert"></button>
+          </div>
+
+          <div class="gs-row" onclick="toggleRouteBoardAlerts()" role="button" tabindex="0">
+            <div class="gs-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+            </div>
+            <div class="gs-text">
+              <strong>Official Route Boards</strong>
+              <span id="gsBoardDesc">Notify when MVIT route board updates</span>
+            </div>
+            <button class="toggle-switch" id="gsTogBoard" onclick="event.stopPropagation(); toggleRouteBoardAlerts();" aria-label="Toggle route board notifications"></button>
+          </div>
+
+          <button class="gs-row" onclick="openContactsPage()">
+            <div class="gs-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a9 9 0 0 0-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2a7 7 0 0 1 14 0v2h-4v8h4v1h-7v2h6c1.66 0 3-1.34 3-3V10a9 9 0 0 0-9-9z"/></svg>
+            </div>
+            <div class="gs-text">
+              <strong>Bus Incharge Contacts</strong>
+              <span>Emergency, transport officer &amp; driver phones</span>
+            </div>
+          </button>
+
+          <button class="gs-row" onclick="openFeedbackPage()">
+            <div class="gs-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM7 9h10v2H7V9zm6 5H7v-2h6v2zm4-6H7V6h10v2z"/></svg>
+            </div>
+            <div class="gs-text">
+              <strong>Support &amp; Feedback</strong>
+              <span>Report a bus delay, route change, or GPS issue</span>
+            </div>
+          </button>
+
+          <button class="gs-row" onclick="switchTab('about')">
+            <div class="gs-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            </div>
+            <div class="gs-text">
+              <strong>About</strong>
+              <span>RideMap MVIT v2.4.1 • Powered by MVIT Student Council</span>
+            </div>
+          </button>
+
+          <button class="gs-row danger" onclick="openModal('logout')">
+            <div class="gs-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42A6.92 6.92 0 0 1 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.09.92-3.96 2.38-5.24L5.96 5.34A8.958 8.958 0 0 0 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z"/></svg>
+            </div>
+            <div class="gs-text">
+              <strong>Log out</strong>
+              <span id="gsAccountDesc">2024-MVIT-084 • mvittemp@ridemap.in</span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- MY COMMUTE & STOPS SUB-SCREEN -->
+      <section class="screen gs-screen" id="screen-commute">
+        <div class="gs-header">
+          <button class="gs-back-btn" onclick="switchTab('generalsettings')" aria-label="Back to Settings">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h2 class="gs-title">My Commute &amp; Stops</h2>
+        </div>
+        <div class="sub-body">
+          <div class="sub-card" id="commuteCurrentCard" style="display:none;"></div>
+          <div class="sub-card">
+            <div>
+              <label class="sub-label" for="commuteBusSelect">Assigned Live Bus</label>
+              <select class="sub-select" id="commuteBusSelect" onchange="populateCommuteStops()"></select>
+            </div>
+            <div>
+              <label class="sub-label" for="commuteBoardingSelect">Boarding Stop</label>
+              <select class="sub-select" id="commuteBoardingSelect"></select>
+            </div>
+            <div id="commuteBoardingCustomWrap" style="display:none;">
+              <label class="sub-label" for="commuteBoardingCustom">Custom Boarding Stop Name</label>
+              <input class="sub-input" id="commuteBoardingCustom" placeholder="Enter your boarding stop" />
+            </div>
+            <div>
+              <label class="sub-label" for="commuteDestSelect">Destination Stop</label>
+              <select class="sub-select" id="commuteDestSelect"></select>
+            </div>
+            <button class="sub-primary-btn" onclick="saveCommuteSelection()">Save Commute</button>
+            <div style="display:flex;justify-content:flex-end;">
+              <button class="sub-danger-btn" id="commuteRemoveBtn" style="display:none;" onclick="removeCommuteSelection()">Remove Selection</button>
+            </div>
+          </div>
+          <div class="sub-note">Bus list and stops come live from the MVIT WebSocket feed. Your selection syncs with the Pinned Bus on the Map screen and powers the 5-Min Arrival Alert.</div>
+        </div>
+      </section>
+
+      <!-- BUS INCHARGE CONTACTS SUB-SCREEN -->
+      <section class="screen gs-screen" id="screen-contacts">
+        <div class="gs-header">
+          <button class="gs-back-btn" onclick="switchTab('generalsettings')" aria-label="Back to Settings">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h2 class="gs-title">Bus Incharge Contacts</h2>
+        </div>
+        <div class="sub-body" id="contactsList"></div>
+      </section>
+
+      <!-- SUPPORT & FEEDBACK SUB-SCREEN -->
+      <section class="screen gs-screen" id="screen-feedback">
+        <div class="gs-header">
+          <button class="gs-back-btn" onclick="switchTab('generalsettings')" aria-label="Back to Settings">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h2 class="gs-title">Support &amp; Feedback</h2>
+        </div>
+        <div class="sub-body">
+          <div class="sub-card">
+            <span class="sub-label">Select Issue Type</span>
+            <div class="fb-cats" id="fbCats">
+              <button class="fb-cat active" data-cat="Bus delay" onclick="selectFeedbackCat('Bus delay')">Bus delay</button>
+              <button class="fb-cat" data-cat="Route change" onclick="selectFeedbackCat('Route change')">Route change</button>
+              <button class="fb-cat" data-cat="GPS tracking issue" onclick="selectFeedbackCat('GPS tracking issue')">GPS tracking issue</button>
+              <button class="fb-cat" data-cat="Other" onclick="selectFeedbackCat('Other')">Other</button>
+            </div>
+            <div>
+              <label class="sub-label" for="fbDesc" style="margin-top:4px;">Description</label>
+              <textarea class="sub-textarea" id="fbDesc" placeholder="Describe the delay, route change, or GPS issue..."></textarea>
+            </div>
+            <button class="sub-primary-btn" onclick="submitFeedback()">Submit Feedback</button>
+            <div class="sub-note" id="fbStatusMsg">No backend feedback API is attached to this preview; submitted reports are saved persistently on this device.</div>
+          </div>
+          <div id="fbHistoryList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </section>
+
+      <!-- ABOUT SUB-SCREEN -->
+      <section class="screen gs-screen" id="screen-about">
+        <div class="gs-header">
+          <button class="gs-back-btn" onclick="switchTab('generalsettings')" aria-label="Back to Settings">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h2 class="gs-title">About</h2>
+        </div>
+        <div class="sub-body">
+          <div class="sub-card" style="align-items:center;text-align:center;padding:22px 16px;">
+            <div class="logo-pill" id="logoPillAbout" style="background:#1E272E;border-color:#2E3B44;"></div>
+            <h3 style="font-size:18px;margin-top:6px;">RideMap MVIT</h3>
+            <span style="font-size:12.5px;color:var(--green);font-weight:700;">Version v2.4.1</span>
+            <p class="sub-note" style="margin-top:4px;">Real-time college bus tracking powered by the live MVIT WebSocket feed and Google Maps. Built to help students track buses, check route boards, and stay alerted before arrival.</p>
+          </div>
+          <div class="ms-group-card">
+            <div class="ms-info-row"><span>Powered By</span><strong>MVIT Student Council</strong></div>
+            <div class="ms-info-row"><span>Institute</span><strong>Manakula Vinayagar Institute of Technology</strong></div>
+            <div class="ms-info-row"><span>Live Data</span><strong>wss://map.ridemap365.in/bus/mvit</strong></div>
+            <div class="ms-info-row"><span>Map Provider</span><strong>Google Maps</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOGIN GATE SCREEN (shown after logout) -->
+      <section class="screen login-screen" id="screen-login">
+        <div class="logo-pill" id="logoPillLogin" style="background:#1E272E;border-color:#2E3B44;"></div>
+        <div class="login-card">
+          <h2>Sign in to RideMap</h2>
+          <p>Enter your MVIT student register number and email to access your saved settings and live bus tracking.</p>
+          <div>
+            <label class="sub-label" for="loginRegInput">Register Number</label>
+            <input class="sub-input" id="loginRegInput" value="2024-MVIT-084" />
+          </div>
+          <div>
+            <label class="sub-label" for="loginEmailInput">Email</label>
+            <input class="sub-input" id="loginEmailInput" type="email" value="mvittemp@ridemap.in" />
+          </div>
+          <button class="sub-primary-btn" onclick="signInStudent()">Sign In</button>
+          <div class="sub-note">Local session preview (no backend auth server attached in this repository).</div>
         </div>
       </section>
 
@@ -532,102 +1091,422 @@
     </div>
 
     <nav class="bottom-nav">
-      <button class="nav-btn" data-tab="routes" onclick="switchTab('routes')">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M19 15.18V7c0-2.21-1.79-4-4-4s-4 1.79-4 4v10c0 1.1-.9 2-2 2s-2-.9-2-2V8.82C8.16 8.4 9 7.3 9 6c0-1.66-1.34-3-3-3S3 4.34 3 6c0 1.3.84 2.4 2 2.82V17c0 2.21 1.79 4 4 4s4-1.79 4-4V7c0-1.1.9-2 2-2s2 .9 2 2v8.18c-1.16.41-2 1.51-2 2.82 0 1.66 1.34 3 3 3s3-1.34 3-3c0-1.3-.84-2.4-2-2.82z"/></svg>
-        Routes
+      <button class="nav-btn" data-tab="routes" onclick="switchTab('routes')" aria-label="Routes" title="Routes">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M19 15.18V7c0-2.21-1.79-4-4-4s-4 1.79-4 4v10c0 1.1-.9 2-2 2s-2-.9-2-2V8.82C8.16 8.4 9 7.3 9 6c0-1.66-1.34-3-3-3S3 4.34 3 6c0 1.3.84 2.4 2 2.82V17c0 2.21 1.79 4 4 4s4-1.79 4-4V7c0-1.1.9-2 2-2s2 .9 2 2v8.18c-1.16.41-2 1.51-2 2.82 0 1.66 1.34 3 3 3s3-1.34 3-3c0-1.3-.84-2.4-2-2.82z"/></svg>
       </button>
-      <button class="nav-btn" data-tab="board" onclick="switchTab('board')">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm5 14H7v-2h10v2zm0-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
-        Board
+      <button class="nav-btn" data-tab="board" onclick="switchTab('board')" aria-label="Board" title="Board">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm5 14H7v-2h10v2zm0-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
       </button>
-      <button class="nav-btn active" data-tab="map" onclick="switchTab('map')">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9A.5.5 0 0 0 3 5.38V20.5a.5.5 0 0 0 .5.5l.16-.03L9 18.9l6 2.1 5.64-1.9a.5.5 0 0 0 .36-.48V3.5a.5.5 0 0 0-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
-        Map
+      <button class="nav-btn active" data-tab="map" onclick="switchTab('map')" aria-label="Map" title="Map">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9A.5.5 0 0 0 3 5.38V20.5a.5.5 0 0 0 .5.5l.16-.03L9 18.9l6 2.1 5.64-1.9a.5.5 0 0 0 .36-.48V3.5a.5.5 0 0 0-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
       </button>
-      <button class="nav-btn" data-tab="notification" onclick="switchTab('notification')">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
-        Notification
+      <button class="nav-btn" data-tab="notification" onclick="switchTab('notification')" aria-label="Notification" title="Notification">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
       </button>
-      <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"/></svg>
-        Profile
+      <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')" aria-label="Profile" title="Profile">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"/></svg>
       </button>
     </nav>
   </div>
 
   <script>
-    const WS_URL = "wss://map.ridemap365.in/bus/mvit";
-    const SPEED_LIMIT = 60;
-    const STALE_SECONDS = 1800;
+    // Configurable RideMap live tracking config (Google Maps ONLY — no OSM/Leaflet/Mapbox)
+    window.RIDEMAP_CONFIG = Object.assign({
+      WS_URL: "wss://map.ridemap365.in/bus/mvit",
+      SPEED_LIMIT_KMH: 60,
+      MOVING_SPEED_THRESHOLD_KMH: 3,
+      STALE_THRESHOLD_SECONDS: 1800,
+      GPS_JUMP_DISTANCE_KM: 2.0,
+      GPS_JUMP_MAX_SPEED_KMH: 160,
+      STOP_BOUNDS: { minLat: 8.0, maxLat: 15.0, minLng: 76.0, maxLng: 82.0 },
+      // Keep marker rigidly locked to exact GPS coordinate (no drift/glide animation)
+      STATIONARY_DRIFT_METERS: 15,
+      // Verified MVIT Kalitheerthalkuppam campus geofence (excludes NH-45A highway outside gate)
+      MVIT_GEOFENCE_POLYGON: [
+        { lat: 11.92400, lng: 79.62435 },
+        { lat: 11.92400, lng: 79.62820 },
+        { lat: 11.91930, lng: 79.62820 },
+        { lat: 11.91930, lng: 79.62640 },
+        { lat: 11.92190, lng: 79.62610 },
+        { lat: 11.92190, lng: 79.62435 }
+      ]
+    }, window.RIDEMAP_CONFIG || {});
+
+    const CFG = window.RIDEMAP_CONFIG;
     const STORAGE_KEY = "ridemap_pinned_bus_id";
 
-    const LOGO_SVG = `<svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2C7.8 2 5 5.2 5 9c0 4.2 4.3 7.8 6.3 9.2H5v2.2h14v-2.2h-6.3C14.7 16.8 19 13.2 19 9c0-3.8-2.8-7-7-7zm0 10a3 3 0 1 1 3-3 3 3 0 0 1-3 3z" fill="#9CE126"/></svg><span class="logo-wordmark"><span class="ride">RIDE</span><span class="map">MAP</span></span>`;
+    const LOGO_SVG = `<img class="ridemap-logo" src="data:image/png;base64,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" alt="RIDEMAP" />`;
     [1,2,3,4,5].forEach(i => document.getElementById("logoPillSlot"+i).innerHTML = LOGO_SVG);
+    const buildNotifIconSvg = (count) => {
+      const label = count > 9 ? "9+" : String(Math.max(1, count));
+      const fontSize = label.length > 1 ? 12.5 : 16;
+      return `<svg width="26" height="26" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <line x1="9" y1="8" x2="12" y2="11" stroke="#9AA5B4" stroke-width="3.2" stroke-linecap="round"/>
+        <line x1="18" y1="6" x2="17" y2="10" stroke="#9AA5B4" stroke-width="3.2" stroke-linecap="round"/>
+        <line x1="7" y1="18" x2="11" y2="17" stroke="#9AA5B4" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M23 50C23 54.4 26.6 58 31 58C35.4 58 39 54.4 39 50H23Z" fill="#22C55E" stroke="#0B0E11" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M31 18C22 18 16 24.5 16 33.5V41L10.5 47.5C9.7 48.4 10.4 50 11.7 50H50.3C51.6 50 52.3 48.4 51.5 47.5L46 41V33.5C46 24.5 40 18 31 18Z" fill="#F8FAFC" stroke="#0B0E11" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M29 20.3C22.4 21.4 18.2 26.5 18.2 33.5V41.5L13.5 47.5H20.8L23.2 41.5V33.5C23.2 27 25.4 22.8 29 20.3Z" fill="#D5DEE8"/>
+        <circle cx="46" cy="21" r="13.5" fill="#22C55E" stroke="#0B0E11" stroke-width="4"/>
+        <text x="46" y="26.5" font-family="Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="${fontSize}" font-weight="800" fill="#0B0E11" text-anchor="middle">${label}</text>
+      </svg>`;
+    };
+    const renderNotifIcons = (count) => {
+      const svg = buildNotifIconSvg(count);
+      [1,2,3].forEach(i => {
+        const slot = document.getElementById("notifBtnSlot"+i);
+        if (slot) slot.innerHTML = svg;
+      });
+    };
+    renderNotifIcons(1);
     const PIN_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M16 9V4h1V2H7v2h1v5l-2 2v2h5v7l1 1 1-1v-7h5v-2l-2-2z"/></svg>`;
 
-    // Single live WebSocket state (ZERO mock/hardcoded buses)
+    // Single authoritative live WebSocket state (ZERO mock/hardcoded buses)
     const busMap = new Map();
     let liveBuses = [];
     let pinnedBusId = localStorage.getItem(STORAGE_KEY) || null;
     let activeFilter = "All";
     let isSheetCollapsed = false;
     let isFollowing = false;
+    let initialMapCentered = false;
+    const TILE_STORAGE_KEY = "ridemap_map_tile";
+    const DURATION_STORAGE_KEY = "ridemap_smooth_duration";
+    let mapTileStyle = localStorage.getItem(TILE_STORAGE_KEY) || "light";
+    if (!["light", "dark", "satellite"].includes(mapTileStyle)) mapTileStyle = "light";
+    let smoothDurationSec = parseInt(localStorage.getItem(DURATION_STORAGE_KEY) || "12", 10);
+    if (![2, 4, 6, 8, 10, 12].includes(smoothDurationSec)) smoothDurationSec = 12;
+    let is3DMode = mapTileStyle === "satellite";
+    let lastAutoIframeUpdateAt = 0;
     let lastIframeCoord = "";
+    let lastIframeLat = null;
+    let lastIframeLng = null;
+    let lastIframeZoom = null;
+    let lastIframeType = null;
+    let lastIframeBusId = null;
+    let embedReloadTimer = null;
+    let toastTimer = null;
+    let focusRaf = null;
+    let lastWsMessageAt = 0;
+    let rejectedOutOfOrder = 0;
+    let filteredBadStops = 0;
+    let detectedJumps = 0;
     let mapZoom = 16;
     let ws = null;
     let reconnectAttempt = 0;
     let reconnectTimer = null;
+    let healthTimer = null;
     let closing = false;
 
-    function setConnectionUI(mode, text) {
-      const dot = document.getElementById("connDot");
-      dot.className = "conn-dot" + (mode === "live" ? " live" : mode === "err" ? " err" : "");
-      document.getElementById("connText").textContent = text;
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function showToast(msg, isError) {
+      const el = document.getElementById("trackToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.toggle("err", Boolean(isError));
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // Geometry & validation helpers
+    function isValidLatLng(lat, lng) {
+      return Number.isFinite(lat) && Number.isFinite(lng) &&
+        lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180 &&
+        !(lat === 0 && lng === 0);
+    }
+
+    function isValidStopCoord(lat, lng) {
+      const b = CFG.STOP_BOUNDS;
+      return isValidLatLng(lat, lng) && lat >= b.minLat && lat <= b.maxLat && lng >= b.minLng && lng <= b.maxLng;
+    }
+
+    function isInsideMvitCampus(lat, lng) {
+      const poly = CFG.MVIT_GEOFENCE_POLYGON;
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i].lng, yi = poly[i].lat;
+        const xj = poly[j].lng, yj = poly[j].lat;
+        const intersect = ((yi > lat) !== (yj > lat)) &&
+          (lng < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-12) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function formatAge(sysTimeSec) {
+      if (!sysTimeSec || sysTimeSec <= 0) return "no timestamp";
+      const s = Math.max(0, Math.floor(Date.now() / 1000) - sysTimeSec);
+      if (s < 60) return `${s}s ago`;
+      if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+      if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+      return `${Math.floor(s / 86400)}d ago`;
+    }
+
+    // Derive status strictly from real dataset (NEVER claims engine/ignition ON/OFF from accstatus)
+    function computeStatus(dataStatus, validCoords, sysTime, speedRaw, lat, lng, nowSec) {
+      const hasTs = Number.isFinite(sysTime) && sysTime > 0;
+      const isStale = hasTs ? (nowSec - sysTime) > CFG.STALE_THRESHOLD_SECONDS : false;
+      if (dataStatus === 4 || !validCoords || (hasTs && isStale)) return "OFFLINE";
+      if (!hasTs) return "UNKNOWN";
+      if (isInsideMvitCampus(lat, lng)) return "CAMPUS";
+      if (speedRaw === null || !Number.isFinite(speedRaw) || speedRaw < 0) return "UNKNOWN";
+      return speedRaw >= CFG.MOVING_SPEED_THRESHOLD_KMH ? "MOVING" : "IDLE";
+    }
+
+    function computeBearing(lat1, lng1, lat2, lng2) {
+      const toRad = d => d * Math.PI / 180;
+      const toDeg = r => r * 180 / Math.PI;
+      const dLng = toRad(lng2 - lng1);
+      const y = Math.sin(dLng) * Math.cos(toRad(lat2));
+      const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
+        Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(dLng);
+      return (toDeg(Math.atan2(y, x)) + 360) % 360;
+    }
+
+    function shortestAngleDelta(fromDeg, toDeg) {
+      return ((toDeg - fromDeg + 540) % 360) - 180;
+    }
+
+    // Detailed 3D isometric yellow Indian college bus SVG matching the attached reference image (NO red pin)
+    function build3DYellowBusSvg(bus, headingDeg, widthPx, heightPx, showLabel, isPinned) {
+      const statusColor = bus.isOverspeed ? "#D96457"
+        : bus.status === "MOVING" ? "#9CE126"
+        : bus.status === "CAMPUS" ? "#2E7EB0"
+        : bus.status === "IDLE" ? "#D98A1C"
+        : "#6B7680";
+      const hdg = Number.isFinite(headingDeg) ? ((headingDeg % 360) + 360) % 360 : 0;
+      // Flip horizontally when heading left (180..360) so the 3D bus always faces its travel direction
+      const flipX = (hdg > 180 && hdg < 360) ? -1 : 1;
+      const lbl = `Bus ${bus.number}`;
+      const spd = (bus.status === "OFFLINE" || !bus.speedKnown) ? bus.status : `${bus.speed} km/h`;
+      const labelMarkup = showLabel
+        ? `<rect x="8" y="62" width="80" height="19" rx="6" fill="#2A333B" stroke="${statusColor}" stroke-width="1.6"/>
+           <text x="48" y="75" font-family="Segoe UI,Arial,sans-serif" font-size="10.2" font-weight="700" fill="#F5F8FA" text-anchor="middle">${isPinned ? `${lbl} · ${spd}` : lbl}</text>`
+        : "";
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${widthPx}" height="${heightPx}" viewBox="0 0 96 ${showLabel ? 84 : 66}">
+        <defs>
+          <linearGradient id="yRoof" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FCE48A"/>
+            <stop offset="100%" stop-color="#E7C24A"/>
+          </linearGradient>
+          <linearGradient id="ySide" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F2CA4D"/>
+            <stop offset="100%" stop-color="#CFA42A"/>
+          </linearGradient>
+          <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#3C6B7C"/>
+            <stop offset="100%" stop-color="#1E3640"/>
+          </linearGradient>
+        </defs>
+        <g transform="translate(48,0) scale(${flipX},1) translate(-48,0)">
+          <!-- Soft ground shadow -->
+          <ellipse cx="48" cy="56" rx="39" ry="7" fill="rgba(10,14,17,0.38)"/>
+          <!-- Isometric raised yellow roof -->
+          <polygon points="8,24 64,8 88,16 33,33" fill="url(#yRoof)" stroke="#8B6E14" stroke-width="0.9" stroke-linejoin="round"/>
+          <!-- Long side body (passenger side with barred windows) -->
+          <polygon points="33,33 88,16 88,43 33,57" fill="url(#ySide)" stroke="#7D6111" stroke-width="1" stroke-linejoin="round"/>
+          <!-- Cream-orange horizontal body stripe -->
+          <polygon points="33,44.5 88,28.5 88,31.5 33,47.5" fill="#D59A55"/>
+          <!-- Front face (classic Indian Ashok Leyland nose) -->
+          <polygon points="8,24 33,33 33,57 8,49" fill="#E6BC3F" stroke="#7D6111" stroke-width="1" stroke-linejoin="round"/>
+          <!-- Front black destination header board -->
+          <polygon points="9.5,26.5 31.5,34 31.5,39 9.5,31.5" fill="#232B30"/>
+          <polygon points="10.2,29 30.8,36 30.8,38.4 10.2,31.4" fill="#E4ECEF"/>
+          <!-- Front teal-blue windshield + wipers -->
+          <polygon points="9.5,32 31.5,39.5 31.5,47.5 9.5,40.5" fill="url(#glassGrad)" stroke="#1E272E" stroke-width="0.9"/>
+          <line x1="14" y1="39.5" x2="20" y2="38.2" stroke="#141C21" stroke-width="1"/>
+          <line x1="23" y1="42.5" x2="29" y2="41.2" stroke="#141C21" stroke-width="1"/>
+          <!-- Lower windshield black trim -->
+          <polygon points="9.5,40.5 31.5,47.5 31.5,49.5 9.5,42.5" fill="#232B30"/>
+          <!-- Twin round headlights in dark pods -->
+          <circle cx="12.8" cy="44.8" r="2.6" fill="#20282D"/>
+          <circle cx="12.8" cy="44.8" r="1.4" fill="#FFF9D6"/>
+          <circle cx="27.2" cy="49.5" r="2.6" fill="#20282D"/>
+          <circle cx="27.2" cy="49.5" r="1.4" fill="#FFF9D6"/>
+          <!-- Front bumper -->
+          <polygon points="7.5,47.5 33.5,55.5 33.5,58.5 7.5,50.5" fill="#F5DE93" stroke="#8B6E14" stroke-width="0.7"/>
+          <!-- Side wing mirrors -->
+          <rect x="4.5" y="31" width="3" height="5" rx="1" fill="#232B30"/>
+          <rect x="33.5" y="37" width="2.8" height="5" rx="1" fill="#232B30"/>
+          <!-- Passenger door -->
+          <polygon points="35.5,34.5 41.5,32.7 41.5,52.5 35.5,54.2" fill="#2D4A56" stroke="#1E272E" stroke-width="0.8"/>
+          <!-- Barred side windows (6 windows) -->
+          <polygon points="44,31.5 50.5,29.6 50.5,41.5 44,43.5" fill="url(#glassGrad)" stroke="#1E272E" stroke-width="0.7"/>
+          <polygon points="51.5,29.3 58,27.3 58,39.2 51.5,41.2" fill="url(#glassGrad)" stroke="#1E272E" stroke-width="0.7"/>
+          <polygon points="59,27.0 65.5,25.0 65.5,36.8 59,38.8" fill="url(#glassGrad)" stroke="#1E272E" stroke-width="0.7"/>
+          <polygon points="66.5,24.7 73,22.7 73,34.4 66.5,36.4" fill="url(#glassGrad)" stroke="#1E272E" stroke-width="0.7"/>
+          <polygon points="74,22.4 80.5,20.4 80.5,32.0 74,34.0" fill="url(#glassGrad)" stroke="#1E272E" stroke-width="0.7"/>
+          <polygon points="81.5,20.1 86.5,18.6 86.5,30.0 81.5,31.6" fill="url(#glassGrad)" stroke="#1E272E" stroke-width="0.7"/>
+          <!-- Safety window bars -->
+          <line x1="44" y1="35.8" x2="86.5" y2="23.0" stroke="#9BB2BD" stroke-width="0.65" opacity="0.7"/>
+          <line x1="44" y1="38.8" x2="86.5" y2="26.0" stroke="#9BB2BD" stroke-width="0.65" opacity="0.7"/>
+          <!-- Front wheel (3D tire + silver hubcap) -->
+          <ellipse cx="46.5" cy="54.5" rx="5.2" ry="6.4" fill="#1C2226"/>
+          <ellipse cx="46.5" cy="54.5" rx="2.7" ry="3.4" fill="#B6C0C7"/>
+          <ellipse cx="46.5" cy="54.5" rx="1.1" ry="1.4" fill="#4A555E"/>
+          <!-- Rear wheel (3D tire + silver hubcap) -->
+          <ellipse cx="75.5" cy="46.2" rx="4.9" ry="6.1" fill="#1C2226"/>
+          <ellipse cx="75.5" cy="46.2" rx="2.5" ry="3.2" fill="#B6C0C7"/>
+          <ellipse cx="75.5" cy="46.2" rx="1.0" ry="1.3" fill="#4A555E"/>
+          <!-- Subtle front left tire peeking under nose -->
+          <ellipse cx="18" cy="53.5" rx="4.5" ry="2.2" fill="#1C2226"/>
+          <!-- Small status beacon dot on top -->
+          <circle cx="48" cy="18" r="3.2" fill="${statusColor}" stroke="#1A2329" stroke-width="1"/>
+        </g>
+        ${labelMarkup}
+      </svg>`;
+    }
+
+    function extractRecords(payload) {
+      if (Array.isArray(payload)) return payload.map((obj, idx) => [obj?.busID || String(idx), obj]);
+      if (payload && typeof payload === "object") {
+        if (Array.isArray(payload.buses)) return payload.buses.map((obj, idx) => [obj?.busID || String(idx), obj]);
+        if (Array.isArray(payload.vehicles)) return payload.vehicles.map((obj, idx) => [obj?.busID || String(idx), obj]);
+        if (payload.buses && typeof payload.buses === "object") return Object.entries(payload.buses);
+        if (payload.data && typeof payload.data === "object") return Object.entries(payload.data);
+        return Object.entries(payload);
+      }
+      return [];
     }
 
     function connectWs() {
       if (closing) return;
       clearTimeout(reconnectTimer);
-      if (liveBuses.length === 0) setConnectionUI("connecting", "Connecting live feed...");
 
-      ws = new WebSocket(WS_URL);
+      ws = new WebSocket(CFG.WS_URL);
       ws.onopen = () => {
         reconnectAttempt = 0;
-        if (liveBuses.length > 0) setConnectionUI("live", `Live · ${liveBuses.length} buses`);
+        lastWsMessageAt = Date.now();
       };
       ws.onmessage = (event) => {
+        lastWsMessageAt = Date.now();
         try {
           const payload = JSON.parse(event.data);
+          const records = extractRecords(payload);
           const nowSec = Math.floor(Date.now() / 1000);
-          Object.entries(payload).forEach(([key, obj]) => {
+          let changed = false;
+
+          records.forEach(([key, obj]) => {
             if (!obj || typeof obj !== "object") return;
-            const id = obj.busID || key;
-            const lat = Number(obj.latitude || 0);
-            const lng = Number(obj.longitude || 0);
-            const speed = Math.max(0, Math.round(Number(obj.speed || 0)));
+            const id = String(obj.busID || obj.id || key).trim();
+            if (!id) return;
+
+            const existing = busMap.get(id);
+            const rawTs = Number(obj.systemtime ?? obj.timestamp ?? 0);
+            const sysTime = Number.isFinite(rawTs) ? (rawTs > 1e12 ? Math.floor(rawTs / 1000) : Math.floor(rawTs)) : 0;
+
+            // Out-of-order timestamp protection (never let old GPS overwrite newer position)
+            if (existing && existing.sysTime > 0 && sysTime > 0 && sysTime < existing.sysTime) {
+              rejectedOutOfOrder += 1;
+              return;
+            }
+
+            const lat = Number(obj.latitude);
+            const lng = Number(obj.longitude);
+            const validCoords = isValidLatLng(lat, lng);
+            const speedRaw = (obj.speed !== null && obj.speed !== undefined && obj.speed !== "") ? Number(obj.speed) : null;
+            const speed = (speedRaw !== null && Number.isFinite(speedRaw) && speedRaw >= 0) ? Math.round(speedRaw) : null;
+            const course = Number.isFinite(Number(obj.course)) ? ((Number(obj.course) % 360) + 360) % 360 : 0;
             const dataStatus = Number(obj.datastatus ?? 2);
-            const sysTime = Number(obj.systemtime || 0);
-            const isStale = sysTime <= 0 || (nowSec - sysTime) > STALE_SECONDS;
-            const validCoords = Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0;
-            const status = (dataStatus === 4 || !validCoords || isStale) ? "Offline" : (speed > 0 ? "Running" : "Idle");
-            const plate = (obj.platenumber && obj.platenumber !== "-") ? obj.platenumber : (obj.trackNumber || "N/A");
-            const phone = (obj.driverPhone && obj.driverPhone !== "null") ? obj.driverPhone :
-              ((obj.staffPhone && obj.staffPhone !== "null") ? obj.staffPhone : null);
-            const stopsCount = Array.isArray(obj.stops) ? obj.stops.length : 0;
+
+            // Reject GPS drift jitter when stationary; calculate bearing from coords if heading absent
+            let lastWasJump = false;
+            let dtSec = 1.5;
+            let keepLat = validCoords ? lat : (existing ? existing.lat : 0);
+            let keepLng = validCoords ? lng : (existing ? existing.lng : 0);
+            let keepValid = validCoords || Boolean(existing && existing.validCoords);
+            let resolvedCourse = Number.isFinite(Number(obj.course))
+              ? ((Number(obj.course) % 360) + 360) % 360
+              : (existing ? existing.course : 0);
+            const hasDatasetCourse = obj.course !== null && obj.course !== undefined && Number.isFinite(Number(obj.course));
+
+            if (existing && existing.validCoords && validCoords) {
+              const distKm = haversineKm(existing.lat, existing.lng, lat, lng);
+              const distMeters = distKm * 1000;
+              const isStationary = speedRaw === null || speedRaw < CFG.MOVING_SPEED_THRESHOLD_KMH;
+              if (isStationary && distMeters < CFG.STATIONARY_DRIFT_METERS) {
+                keepLat = existing.lat;
+                keepLng = existing.lng;
+                resolvedCourse = existing.course; // Don't rotate unnecessarily when stationary
+              } else if (sysTime > existing.sysTime) {
+                dtSec = Math.max(1, sysTime - existing.sysTime);
+                const impliedKmh = (distKm / dtSec) * 3600;
+                if ((distKm > CFG.GPS_JUMP_DISTANCE_KM && dtSec < 15) || impliedKmh > CFG.GPS_JUMP_MAX_SPEED_KMH) {
+                  lastWasJump = true;
+                  detectedJumps += 1;
+                } else if (!hasDatasetCourse && distMeters >= 3) {
+                  resolvedCourse = computeBearing(existing.lat, existing.lng, lat, lng);
+                }
+              }
+            }
+
+            const status = computeStatus(dataStatus, keepValid, sysTime, speedRaw, keepLat, keepLng, nowSec);
+            const sig = `${sysTime}|${keepLat.toFixed(6)}|${keepLng.toFixed(6)}|${speed}|${course}|${status}`;
+            if (existing && existing.sig === sig) return; // Suppress exact duplicate frame
+
+            // Filter & validate real stop coordinates (drops corrupt outliers like Indian Ocean coords)
+            const rawStops = Array.isArray(obj.stops) ? obj.stops : [];
+            const validStops = [];
+            rawStops.forEach(s => {
+              if (!s || typeof s !== "object") return;
+              const sLat = Number(s.lat);
+              const sLon = Number(s.lon ?? s.lng);
+              if (s.lat != null && (s.lon != null || s.lng != null)) {
+                if (isValidStopCoord(sLat, sLon)) {
+                  validStops.push({ name: String(s.name || s.stop || "Stop").trim(), lat: sLat, lng: sLon });
+                } else {
+                  filteredBadStops += 1;
+                }
+              }
+            });
+
+            const plate = (obj.platenumber && obj.platenumber !== "-" && obj.platenumber !== "UNKNOWN")
+              ? obj.platenumber
+              : (obj.trackNumber && obj.trackNumber !== "-" ? obj.trackNumber : "N/A");
+            const phone = (obj.driverPhone && obj.driverPhone !== "null") ? obj.driverPhone
+              : ((obj.staffPhone && obj.staffPhone !== "null") ? obj.staffPhone : null);
 
             busMap.set(id, {
-              id,
+              id, sig,
               number: String(obj.busNo || id),
               reg: String(plate),
               route: String(obj.boarding || "MVIT Route"),
               phone,
-              speed: status === "Offline" ? 0 : speed,
-              limit: SPEED_LIMIT,
-              isOverspeed: status === "Running" && (Boolean(obj.isOverspeed) || speed > SPEED_LIMIT),
-              lat, lng, validCoords, status, stopsCount,
+              speed: status === "OFFLINE" || speed === null ? 0 : speed,
+              speedKnown: speed !== null,
+              limit: CFG.SPEED_LIMIT_KMH,
+              isOverspeed: status === "MOVING" && (Boolean(obj.isOverspeed) || (speed !== null && speed > CFG.SPEED_LIMIT_KMH)),
+              course: resolvedCourse,
+              dtSec,
+              lat: keepLat,
+              lng: keepLng,
+              validCoords: keepValid,
+              status,
+              sysTime,
+              lastWasJump,
+              stopsCount: rawStops.length,
+              validStops,
               image: obj.busImage || null
             });
+            changed = true;
           });
+
+          if (!changed && liveBuses.length > 0) return;
 
           liveBuses = Array.from(busMap.values()).sort((a, b) => {
             const na = parseInt(a.number, 10), nb = parseInt(b.number, 10);
@@ -636,24 +1515,52 @@
           });
 
           if (!pinnedBusId || !busMap.has(pinnedBusId)) {
-            const first = liveBuses.find(b => b.status === "Running") || liveBuses.find(b => b.number === "03") || liveBuses[0];
+            const first = liveBuses.find(b => b.status === "MOVING")
+              || liveBuses.find(b => b.status === "CAMPUS")
+              || liveBuses.find(b => b.number === "03")
+              || liveBuses[0];
             if (first) pinnedBusId = first.id;
           }
 
-          setConnectionUI("live", `Live · ${liveBuses.length} buses`);
           renderPinnedCard();
           renderRoutes();
           updateCounts();
-        } catch (_) {}
+          refreshMapTrackingInfo();
+        } catch (err) {
+          console.warn("RideMap WS parse error:", err);
+        }
       };
       ws.onclose = scheduleReconnect;
-      ws.onerror = () => { try { ws.close(); } catch (_) {} };
+      ws.onerror = (err) => {
+        console.warn("RideMap WS error:", err);
+        try { ws.close(); } catch (_) {}
+      };
     }
+
+    // Periodic health & staleness sweep (marks silent buses OFFLINE automatically)
+    healthTimer = setInterval(() => {
+      if (liveBuses.length === 0) return;
+      const nowSec = Math.floor(Date.now() / 1000);
+      let anyFlipped = false;
+      busMap.forEach(bus => {
+        const nextStatus = computeStatus(2, bus.validCoords, bus.sysTime, bus.speedKnown ? bus.speed : null, bus.lat, bus.lng, nowSec);
+        if (bus.status !== "OFFLINE" && nextStatus === "OFFLINE") {
+          bus.status = "OFFLINE";
+          bus.speed = 0;
+          bus.isOverspeed = false;
+          anyFlipped = true;
+        }
+      });
+      if (anyFlipped) {
+        renderPinnedCard();
+        renderRoutes();
+        updateCounts();
+      }
+    }, 15000);
 
     function scheduleReconnect() {
       if (closing) return;
       reconnectAttempt += 1;
-      setConnectionUI("err", `Reconnecting (${reconnectAttempt})...`);
       const delay = Math.min(15000, 1500 * Math.pow(2, Math.min(reconnectAttempt - 1, 3)));
       clearTimeout(reconnectTimer);
       reconnectTimer = setTimeout(connectWs, delay);
@@ -662,6 +1569,10 @@
     window.addEventListener("beforeunload", () => {
       closing = true;
       clearTimeout(reconnectTimer);
+      clearTimeout(embedReloadTimer);
+      clearTimeout(toastTimer);
+      clearInterval(healthTimer);
+      if (focusRaf) cancelAnimationFrame(focusRaf);
       if (ws) ws.close();
     });
 
@@ -669,21 +1580,121 @@
       return (pinnedBusId && busMap.get(pinnedBusId)) || liveBuses[0] || null;
     }
 
-    function updateMapIframe(lat, lng, force) {
-      const key = `${lat.toFixed(4)},${lng.toFixed(4)},${mapZoom}`;
-      if (!force && key === lastIframeCoord) return;
-      lastIframeCoord = key;
-      document.getElementById("googleMapFrame").src =
-        `https://maps.google.com/maps?q=${lat},${lng}&ll=${lat},${lng}&z=${mapZoom}&output=embed`;
+    function applyMapTileUI() {
+      const iframe = document.getElementById("googleMapFrame");
+      const screen = document.getElementById("screen-map");
+      if (iframe) {
+        iframe.classList.toggle("tile-dark", mapTileStyle === "dark");
+        iframe.classList.toggle("tile-satellite", mapTileStyle === "satellite");
+      }
+      if (screen) {
+        screen.classList.toggle("tile-dark", mapTileStyle === "dark");
+        screen.classList.toggle("tile-satellite", mapTileStyle === "satellite");
+      }
+      ["light", "dark", "satellite"].forEach(t => {
+        const card = document.getElementById("tileCard-" + t);
+        if (card) card.classList.toggle("active", mapTileStyle === t);
+      });
+      const btn = document.getElementById("btn3D");
+      if (btn) btn.classList.toggle("active", is3DMode);
     }
 
-    function renderPinnedCard() {
+    function setMapTile(tile) {
+      if (!["light", "dark", "satellite"].includes(tile)) return;
+      mapTileStyle = tile;
+      is3DMode = tile === "satellite";
+      localStorage.setItem(TILE_STORAGE_KEY, tile);
+  
+
+
+    applyMapTileUI();
+      if (document.getElementById("screen-map").classList.contains("active")) {
+        document.getElementById("statusBar").className = "status-bar " + (tile === "dark" ? "dark-mode" : "light-mode");
+      }
+      lastIframeCoord = "";
+      const b = getPinnedBus();
+      if (b && b.validCoords) updateMapView(b.lat, b.lng, true, b.id);
+      else {
+        const mt = is3DMode ? "h" : "m";
+        const f = document.getElementById("googleMapFrame");
+        if (f) f.src = `https://maps.google.com/maps?ll=11.9226,79.6269&z=${mapZoom}&t=${mt}&output=embed`;
+      }
+    }
+
+    function applySmoothDurationUI() {
+      const lbl = document.getElementById("durationValueLabel");
+      if (lbl) lbl.textContent = `${smoothDurationSec} seconds`;
+      document.querySelectorAll(".duration-option").forEach(opt => {
+        opt.classList.toggle("active", Number(opt.dataset.sec) === smoothDurationSec);
+      });
+    }
+
+    function toggleDurationMenu(forceOpen) {
+      const menu = document.getElementById("durationMenu");
+      const trig = document.getElementById("durationTrigger");
+      if (!menu || !trig) return;
+      const open = forceOpen === undefined ? !menu.classList.contains("open") : Boolean(forceOpen);
+      menu.classList.toggle("open", open);
+      trig.classList.toggle("open", open);
+      trig.setAttribute("aria-expanded", String(open));
+    }
+
+    function setSmoothDuration(sec) {
+      const v = Number(sec);
+      if (![2, 4, 6, 8, 10, 12].includes(v)) return;
+      smoothDurationSec = v;
+      localStorage.setItem(DURATION_STORAGE_KEY, String(v));
+      applySmoothDurationUI();
+      toggleDurationMenu(false);
+    }
+
+    function toggle3DMap() {
+      setMapTile(is3DMode ? "light" : "satellite");
+    }
+
+    function updateMapView(lat, lng, force, busId) {
+      if (!isValidLatLng(lat, lng)) return;
+      // Show a standard Google Maps location marker (q=lat,lng) centered on the selected bus's exact GPS coordinates
+      const mapType = is3DMode ? "h" : "m";
+      const activeId = busId || pinnedBusId || "";
+      const sameBus = activeId === lastIframeBusId;
+      const sameView = mapZoom === lastIframeZoom && mapType === lastIframeType;
+      const movedMeters = (lastIframeLat !== null && lastIframeLng !== null)
+        ? haversineKm(lastIframeLat, lastIframeLng, lat, lng) * 1000
+        : Infinity;
+
+      // Avoid unnecessary map reloads when GPS has not meaningfully moved (<10m)
+      const nowMs = Date.now();
+      const minGapMs = smoothDurationSec * 1000;
+      if (!force && sameBus && sameView && (movedMeters < 10 || (lastAutoIframeUpdateAt > 0 && (nowMs - lastAutoIframeUpdateAt) < minGapMs))) return;
+      if (!force) lastAutoIframeUpdateAt = nowMs;
+
+      lastIframeBusId = activeId;
+      lastIframeLat = lat;
+      lastIframeLng = lng;
+      lastIframeZoom = mapZoom;
+      lastIframeType = mapType;
+      lastIframeCoord = `${activeId}|${lat.toFixed(6)},${lng.toFixed(6)},${mapZoom},${mapType}`;
+
+      const qPart = mapPrefs.showBusMarker ? `q=${lat},${lng}&` : "";
+      const targetUrl = `https://maps.google.com/maps?${qPart}ll=${lat},${lng}&z=${mapZoom}&t=${mapType}&output=embed`;
+      const iframe = document.getElementById("googleMapFrame");
+      clearTimeout(embedReloadTimer);
+      // Force reload even when URL matches so user panning away always snaps back on Track
+      if (force && iframe.getAttribute("src") === targetUrl) {
+        iframe.src = "about:blank";
+        embedReloadTimer = setTimeout(() => { iframe.src = targetUrl; }, 10);
+      } else {
+        iframe.src = targetUrl;
+      }
+    }
+
+    function renderPinnedCard(skipMapSync) {
       const b = getPinnedBus();
       if (!b) return;
       document.getElementById("pinnedLoading").style.display = "none";
       document.getElementById("pinnedContent").style.display = "block";
       document.getElementById("speedLimitSign").style.display = "block";
-      document.getElementById("livePinChip").style.display = b.validCoords ? "inline-flex" : "none";
 
       document.getElementById("pinnedTitleLabel").textContent = isSheetCollapsed
         ? `Pinned Bus · Bus No: ${b.number}` : `Bus No: ${b.number}`;
@@ -694,15 +1705,17 @@
 
       const sp = document.getElementById("pinnedSpeedPill");
       sp.className = `speed-inline-pill${b.isOverspeed ? " over" : ""}`;
-      sp.textContent = b.status === "Offline" ? `-- / ${b.limit}` : `${b.speed} / ${b.limit} km/h`;
+      sp.textContent = (b.status === "OFFLINE" || !b.speedKnown) ? `-- / ${b.limit}` : `${b.speed} / ${b.limit} km/h`;
 
       const sign = document.getElementById("speedLimitSign");
       sign.classList.toggle("over", b.isOverspeed);
-      document.getElementById("slCurVal").textContent = b.status === "Offline" ? "-- km/h" : `${b.speed} km/h`;
+      document.getElementById("slCurVal").textContent = (b.status === "OFFLINE" || !b.speedKnown) ? "-- km/h" : `${b.speed} km/h`;
 
       document.getElementById("pinnedRouteText").textContent = b.route;
       document.getElementById("pinnedPlateText").textContent = b.reg;
-      document.getElementById("pinnedDriverText").textContent = b.phone ? `Driver: ${b.phone}` : `${b.stopsCount} stops`;
+      document.getElementById("pinnedDriverText").textContent = b.phone
+        ? `Driver: ${b.phone} · ${formatAge(b.sysTime)}`
+        : `${b.stopsCount} stops · ${formatAge(b.sysTime)}`;
 
       const call = document.getElementById("pinnedCallLink");
       if (b.phone) {
@@ -715,54 +1728,153 @@
 
       document.getElementById("trackBtnLabel").textContent = isFollowing ? "Tracking" : "Track";
 
-      // Update live pin chip above map center
-      const pinCircle = document.getElementById("livePinCircle");
-      const pinLabel = document.getElementById("livePinLabel");
-      pinCircle.className = `live-pin-circle ${b.isOverspeed ? "over" : b.status.toLowerCase()}`;
-      pinLabel.className = `live-pin-label${b.isOverspeed ? " over" : ""}`;
-      const spdTxt = b.status === "Offline" ? "Offline" : `${b.speed} km/h`;
-      pinLabel.innerHTML = `Bus ${b.number} <span class="spd">· ${spdTxt}</span>`;
+      const btn3d = document.getElementById("btn3D");
+      if (btn3d) btn3d.classList.toggle("active", is3DMode);
 
-      if (isFollowing && b.validCoords) updateMapIframe(b.lat, b.lng, false);
+      // Docked 3D-style bus status badge (shows actual heading-rotated 3D bus, stays stable on zoom/pan)
+      const s3d = document.getElementById("bus3dStatus");
+      if (s3d) {
+        s3d.classList.add("show");
+        const c = b.isOverspeed ? "#D96457"
+          : b.status === "MOVING" ? "#9CE126"
+          : b.status === "CAMPUS" ? "#4F97C4"
+          : b.status === "IDLE" ? "#D98A1C"
+          : "#83929E";
+        const body = b.isOverspeed ? "#D96457"
+          : b.status === "MOVING" ? "#9CE126"
+          : b.status === "CAMPUS" ? "#1D4D6B"
+          : b.status === "IDLE" ? "#D98A1C"
+          : "#5D6872";
+        const roof = b.isOverspeed ? "#B4473B"
+          : b.status === "MOVING" ? "#7EC015"
+          : b.status === "CAMPUS" ? "#153A52"
+          : b.status === "IDLE" ? "#AE7014"
+          : "#454F57";
+        const hdg = Number.isFinite(b.course) ? b.course : 0;
+        document.getElementById("bus3dIconWrap").innerHTML = build3DYellowBusSvg(b, hdg, 38, 28, false, true);
+        document.getElementById("bus3dTitle").textContent = `Bus ${b.number}`;
+        const spdTxt = (b.status === "OFFLINE" || !b.speedKnown) ? "-- km/h" : `${b.speed} km/h`;
+        const sub = document.getElementById("bus3dSub");
+        sub.textContent = `${b.status} · ${spdTxt}`;
+        sub.style.color = c;
+      }
+
+      checkRealArrivalAlert();
+      refreshMapTrackingInfo();
+      if (!skipMapSync) {
+        if (!initialMapCentered && b.validCoords) {
+          initialMapCentered = true;
+          updateMapView(b.lat, b.lng, true, b.id);
+        } else if (isFollowing && b.validCoords && mapPrefs.liveTrackingEnabled && mapPrefs.locationUpdatesEnabled && mapPrefs.autoCenterMap) {
+          updateMapView(b.lat, b.lng, false, b.id);
+        }
+      }
+    }
+
+    function trackBus(id) {
+      const b = busMap.get(id);
+      if (!b || !b.validCoords) {
+        if (b) {
+          pinnedBusId = id;
+          localStorage.setItem(STORAGE_KEY, id);
+          renderPinnedCard(true);
+          renderRoutes();
+        }
+        showToast("Bus location unavailable", true);
+        return;
+      }
+
+      pinnedBusId = id;
+      localStorage.setItem(STORAGE_KEY, id);
+      isFollowing = true;
+      initialMapCentered = true;
+      mapZoom = Math.max(mapZoom, 17);
+      if (isSheetCollapsed) {
+        isSheetCollapsed = false;
+        document.getElementById("pinnedSheet").classList.remove("collapsed");
+        document.getElementById("mapControls").classList.remove("collapsed");
+        document.getElementById("speedLimitSign").classList.remove("collapsed");
+      }
+
+      // Switch to Map FIRST so the map iframe has real layout dimensions before centering
+      switchTab("map");
+      renderPinnedCard(true);
+      renderRoutes();
+
+      if (focusRaf) cancelAnimationFrame(focusRaf);
+      focusRaf = requestAnimationFrame(() => {
+        focusRaf = null;
+        updateMapView(b.lat, b.lng, true, b.id);
+      });
+
+      const statusNote = b.status === "OFFLINE"
+        ? `OFFLINE · ${formatAge(b.sysTime)}`
+        : b.status;
+      showToast(`${b.status === "OFFLINE" ? "Last GPS" : "Tracking"} Bus ${b.number} · ${b.lat.toFixed(5)}, ${b.lng.toFixed(5)} (${statusNote})`, false);
+    }
+
+    function trackPinnedBus() {
+      const b = getPinnedBus();
+      if (!b) {
+        showToast("Bus location unavailable", true);
+        return;
+      }
+      trackBus(b.id);
     }
 
     function pinBus(id, focusMap) {
+      if (focusMap) {
+        trackBus(id);
+        return;
+      }
       pinnedBusId = id;
       localStorage.setItem(STORAGE_KEY, id);
       const b = busMap.get(id);
-      if (focusMap && b && b.validCoords) {
-        isFollowing = true;
-        updateMapIframe(b.lat, b.lng, true);
-      }
-      renderPinnedCard();
+      lastIframeCoord = "";
+      renderPinnedCard(true);
       renderRoutes();
+      if (b && b.validCoords) {
+        updateMapView(b.lat, b.lng, false, b.id);
+        showToast(`Pinned Bus ${b.number}`, false);
+      } else {
+        showToast("Bus location unavailable", true);
+      }
     }
 
     function centerOnPinned(force) {
       const b = getPinnedBus();
-      if (b && b.validCoords) updateMapIframe(b.lat, b.lng, force);
+      if (!b || !b.validCoords) {
+        showToast("Bus location unavailable", true);
+        return;
+      }
+      if (force) {
+        trackBus(b.id);
+      } else {
+        updateMapView(b.lat, b.lng, false, b.id);
+      }
     }
 
     function toggleFollow() {
-      isFollowing = !isFollowing;
-      if (isFollowing) centerOnPinned(true);
-      renderPinnedCard();
+      // Kept for compatibility: always focuses & tracks the pinned bus location
+      trackPinnedBus();
     }
 
     function updateCounts() {
-      const running = liveBuses.filter(b => b.status === "Running").length;
-      const idle = liveBuses.filter(b => b.status === "Idle").length;
-      const offline = liveBuses.filter(b => b.status === "Offline").length;
-      document.getElementById("tabAll").textContent = `All (${liveBuses.length})`;
-      document.getElementById("tabRunning").textContent = `Running (${running})`;
-      document.getElementById("tabIdle").textContent = `Idle (${idle})`;
-      document.getElementById("tabOffline").textContent = `Offline (${offline})`;
+      const moving = liveBuses.filter(b => b.status === "MOVING").length;
+      const campus = liveBuses.filter(b => b.status === "CAMPUS").length;
+      const idle = liveBuses.filter(b => b.status === "IDLE").length;
+      const offline = liveBuses.filter(b => b.status === "OFFLINE").length;
+      document.getElementById("cntAll").textContent = liveBuses.length;
+      document.getElementById("cntMOVING").textContent = moving;
+      document.getElementById("cntCAMPUS").textContent = campus;
+      document.getElementById("cntIDLE").textContent = idle;
+      document.getElementById("cntOFFLINE").textContent = offline;
 
       const feed = document.getElementById("notificationsFeed");
       const items = [
         {
           title: "Live Fleet Status",
-          msg: `${liveBuses.length} MVIT buses connected — ${running} Running, ${idle} Idle, ${offline} Offline.`,
+          msg: `${liveBuses.length} MVIT buses — ${moving} Moving, ${campus} Campus, ${idle} Idle, ${offline} Offline.`,
           tag: "Live",
           color: "#9CE126",
           highlight: true
@@ -774,10 +1886,10 @@
           color: "#D96457",
           highlight: false
         })),
-        ...liveBuses.filter(b => b.status === "Offline").map(b => ({
+        ...liveBuses.filter(b => b.status === "OFFLINE").map(b => ({
           title: `Bus ${b.number} Offline`,
-          msg: `${b.route} (${b.reg}) has no recent GPS signal.`,
-          tag: "Offline",
+          msg: `${b.route} (${b.reg}) — last seen ${formatAge(b.sysTime)}.`,
+          tag: "OFFLINE",
           color: "#83929E",
           highlight: false
         }))
@@ -796,6 +1908,7 @@
           </div>
         </div>
       `).join("");
+      renderNotifIcons(items.length);
     }
 
     function renderRoutes() {
@@ -812,27 +1925,37 @@
       }
       document.getElementById("routesList").innerHTML = filtered.map(b => {
         const isPinned = b.id === pinnedBusId;
-        const sc = b.isOverspeed ? "#D96457" : (b.status === "Running" ? "#9CE126" : (b.status === "Idle" ? "#D98A1C" : "#83929E"));
+        const sc = b.isOverspeed ? "#D96457"
+          : b.status === "MOVING" ? "#9CE126"
+          : b.status === "CAMPUS" ? "#4F97C4"
+          : b.status === "IDLE" ? "#D98A1C"
+          : "#83929E";
         const thumb = b.image
           ? `<img src="${b.image}" alt="Bus ${b.number}" onerror="this.style.display='none'" />`
           : `<svg viewBox="0 0 64 56" width="100%" height="100%"><rect width="64" height="56" fill="#2B3740"/><rect x="14" y="10" width="36" height="34" rx="5" fill="#9CE126"/><rect x="19" y="16" width="26" height="12" rx="2" fill="#212B32"/></svg>`;
+        const safeId = escapeHtml(b.id);
         return `
-          <div class="route-card ${isPinned ? 'pinned' : ''}" onclick="pinBus('${b.id}', true); switchTab('map');">
+          <div class="route-card ${isPinned ? 'pinned' : ''}" data-bus-id="${safeId}" onclick="trackBus(this.dataset.busId)">
             <div class="bus-thumb">${thumb}</div>
             <div class="route-body">
               <div class="route-top">
-                <div class="route-name">Bus ${b.number}</div>
-                <span class="reg-badge">${b.reg}</span>
+                <div class="route-name">Bus ${escapeHtml(b.number)}</div>
+                <span class="reg-badge">${escapeHtml(b.reg)}</span>
               </div>
-              <div class="route-stops ${b.isOverspeed ? 'over' : ''}">${b.route} · ${b.status === 'Offline' ? '--' : b.speed}/${b.limit} km/h</div>
+              <div class="route-stops ${b.isOverspeed ? 'over' : ''}">${escapeHtml(b.route)} · ${b.status === 'OFFLINE' || !b.speedKnown ? '--' : b.speed}/${b.limit} km/h · ${formatAge(b.sysTime)}</div>
               <div class="route-status-row" style="color:${sc}">
-                <span class="status-dot" style="background:${sc}"></span>${b.status}
+                <span class="status-dot" style="background:${sc}"></span>${escapeHtml(b.status)}
                 ${isPinned ? '<span class="priority-tag">Pinned</span>' : ''}
               </div>
             </div>
-            <button class="card-pin-btn ${isPinned ? 'active' : ''}" title="${isPinned ? 'Pinned Bus' : 'Pin this bus'}" onclick="event.stopPropagation(); pinBus('${b.id}', false);">
-              ${PIN_SVG}
-            </button>
+            <div class="route-actions">
+              <button class="card-pin-btn ${isPinned ? 'active' : ''}" data-bus-id="${safeId}" title="${isPinned ? 'Pinned Bus' : 'Pin this bus'}" onclick="event.stopPropagation(); pinBus(this.dataset.busId, false);">
+                ${PIN_SVG}
+              </button>
+              <button class="route-track-btn${b.validCoords ? '' : ' disabled'}" data-bus-id="${safeId}" title="Show live location on map" onclick="event.stopPropagation(); trackBus(this.dataset.busId);">
+                Track
+              </button>
+            </div>
           </div>
         `;
       }).join("");
@@ -862,18 +1985,24 @@
       renderRoutes();
     }
     function cycleFilter() {
-      const order = ["All","Running","Idle","Offline"];
+      const order = ["All","MOVING","CAMPUS","IDLE","OFFLINE"];
       setFilter(order[(order.indexOf(activeFilter) + 1) % order.length]);
     }
     function zoomMap(delta) {
       mapZoom = Math.min(20, Math.max(10, mapZoom + delta));
-      centerOnPinned(true);
+      const b = getPinnedBus();
+      if (b && b.validCoords) updateMapView(b.lat, b.lng, true, b.id);
     }
     function switchTab(tab) {
+      if (typeof authUser !== "undefined" && !authUser && tab !== "login") tab = "login";
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById("screen-" + tab).classList.add("active");
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      document.getElementById("statusBar").className = "status-bar " + (tab === "map" ? "light-mode" : "dark-mode");
+      const navTab = ["mapsettings","generalsettings","commute","contacts","feedback","about"].includes(tab) ? "profile" : tab;
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === navTab));
+      document.getElementById("statusBar").className = "status-bar " + (appTheme === "light" || (tab === "map" && mapTileStyle !== "dark") ? "light-mode" : "dark-mode");
+      if (tab === "generalsettings") syncGeneralSettingsUI();
+      if (tab === "mapsettings") { syncMapSettingsTogglesUI(); checkGpsPermissionStatus(); }
+      if (tab !== "mapsettings") toggleDurationMenu(false);
     }
 
     const posters = [
@@ -901,32 +2030,557 @@
     function openModal(type) {
       const m = document.getElementById("modalContent");
       const b = getPinnedBus();
-      if (type === "notifications") {
-        const running = liveBuses.filter(x => x.status === "Running").length;
-        const idle = liveBuses.filter(x => x.status === "Idle").length;
-        const offline = liveBuses.filter(x => x.status === "Offline").length;
-        const overList = liveBuses.filter(x => x.isOverspeed).slice(0, 4);
-        m.innerHTML = `<h3>Live Fleet Alerts</h3>
-          <div class="modal-item"><strong>${liveBuses.length} Buses Connected</strong>${running} Running · ${idle} Idle · ${offline} Offline<br><small>wss://map.ridemap365.in/bus/mvit</small></div>
-          ${overList.map(x => `<div class="modal-item"><strong>Overspeed: Bus ${x.number}</strong>${x.reg} at ${x.speed} km/h (limit ${x.limit})</div>`).join("")}
-          <div class="modal-actions"><button class="modal-btn" onclick="closeModal()">Close</button></div>`;
-      } else if (type === "buspass") {
+      if (type === "buspass") {
         m.innerHTML = `<h3>Student Bus Pass</h3><p>Institute: MVIT, Puducherry<br>Register No: 2024-MVIT-084<br>Pinned Bus: ${b ? `Bus ${b.number} (${b.reg})` : 'Waiting...'}<br>Route: ${b ? b.route : '--'}</p><div class="modal-actions"><button class="modal-btn" onclick="closeModal()">Close</button></div>`;
       } else if (type === "contact") {
         m.innerHTML = `<h3>Ramesh K. (Bus Incharge)</h3><p>Transport Department, MVIT<br>Phone: +91 98400 00000</p><div class="modal-actions"><button class="modal-btn" onclick="closeModal()">Close</button></div>`;
       } else if (type === "mapsettings") {
-        m.innerHTML = `<h3>Map Settings</h3><p>Live WebSocket: <strong>wss://map.ridemap365.in/bus/mvit</strong><br>Speed limit: <strong>60 km/h</strong></p><div class="modal-actions"><button class="modal-btn" onclick="closeModal()">Done</button></div>`;
+        m.innerHTML = `<h3>Map Settings</h3><p>Live WebSocket: <strong>${CFG.WS_URL}</strong><br>Speed limit: <strong>${CFG.SPEED_LIMIT_KMH} km/h</strong><br>Map Mode: <strong>Google Maps (gmap) embed · No API key required</strong><br>Out-of-order dropped: <strong>${rejectedOutOfOrder}</strong> · Jumps snapped: <strong>${detectedJumps}</strong> · Bad stops filtered: <strong>${filteredBadStops}</strong></p><div class="modal-actions"><button class="modal-btn" onclick="closeModal()">Done</button></div>`;
       } else if (type === "howtouse") {
-        m.innerHTML = `<h3>How to Use</h3><p>Live buses stream directly from RideMap365. Pin any bus from Routes, swipe the Pinned Bus card, or press Track to follow it on the map.</p><div class="modal-actions"><button class="modal-btn" onclick="closeModal()">Got it</button></div>`;
+        m.innerHTML = `<h3>How to Use</h3><p>Live buses stream directly from RideMap365. Pin any bus from Routes, swipe the Pinned Bus card, or press Track to follow it on Google Maps.</p><div class="modal-actions"><button class="modal-btn" onclick="closeModal()">Got it</button></div>`;
       } else if (type === "privacy") {
         m.innerHTML = `<h3>Privacy Policy</h3><p>Location is used only while RideMap is open to display the MVIT live bus map.</p><div class="modal-actions"><button class="modal-btn" onclick="closeModal()">Close</button></div>`;
       } else {
-        m.innerHTML = `<h3>Logout</h3><p>Sign out of RideMap?</p><div class="modal-actions"><button class="modal-btn" onclick="closeModal()">Close</button></div>`;
+        m.innerHTML = `<h3>Log out</h3><p>Are you sure you want to sign out of <strong>${escapeHtml(authUser ? authUser.reg : "")}</strong>?</p><div class="modal-actions"><button class="modal-btn" onclick="closeModal()">Cancel</button><button class="modal-btn" style="color:#EA6B5E;" onclick="confirmLogout()">Log out</button></div>`;
       }
       document.getElementById("modalBackdrop").classList.add("open");
     }
     function closeModal() { document.getElementById("modalBackdrop").classList.remove("open"); }
 
+    // ---------- FULL GENERAL SETTINGS & MAP SETTINGS STATE (per student account) ----------
+    const AUTH_KEY = "ridemap_auth_session";
+    const DEFAULT_USER = { reg: "2024-MVIT-084", email: "mvittemp@ridemap.in", name: "User" };
+    let authUser = (() => {
+      try {
+        const raw = localStorage.getItem(AUTH_KEY);
+        if (raw === "LOGGED_OUT") return null;
+        return raw ? JSON.parse(raw) : DEFAULT_USER;
+      } catch (_) { return DEFAULT_USER; }
+    })();
+
+    const userPrefKey = (name) => {
+      const uid = (authUser && authUser.reg) ? authUser.reg.replace(/[^a-zA-Z0-9_-]/g, "_") : "guest";
+      return "ridemap_u_" + uid + "_" + name;
+    };
+    const loadJsonPref = (name, fallback) => {
+      try {
+        const v = localStorage.getItem(userPrefKey(name));
+        return v ? JSON.parse(v) : fallback;
+      } catch (_) { return fallback; }
+    };
+    const saveJsonPref = (name, val) => {
+      try { localStorage.setItem(userPrefKey(name), JSON.stringify(val)); } catch (_) {}
+    };
+
+    const defaultMapPrefs = {
+      liveTrackingEnabled: true,
+      showBusMarker: true,
+      autoCenterMap: true,
+      locationUpdatesEnabled: true,
+      showRouteLines: true,
+      showBusStops: true,
+      showDestMarker: true,
+      showTraffic: false
+    };
+    let mapPrefs = Object.assign({}, defaultMapPrefs, loadJsonPref("map_prefs", {}));
+    let appTheme = localStorage.getItem(userPrefKey("theme")) || "dark";
+    let commutePref = loadJsonPref("commute", null); // { busId, busNo, boarding, boardingLat, boardingLng, dest }
+    let arrivalAlertEnabled = localStorage.getItem(userPrefKey("arrival_alert")) === "1";
+    let boardAlertEnabled = localStorage.getItem(userPrefKey("board_alert")) === "1";
+    let lastArrivalNotifiedKey = "";
+    let selectedFeedbackCat = "Bus delay";
+    let userGpsCoords = null;
+    let userGpsStatus = "Checking...";
+
+    // Populate extra logo slots on About & Login
+    ["logoPillAbout", "logoPillLogin"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = LOGO_SVG;
+    });
+
+    function applyThemeUI() {
+      const isLight = appTheme === "light";
+      document.body.classList.toggle("light-theme", isLight);
+      const tog = document.getElementById("gsTogTheme");
+      if (tog) tog.classList.toggle("on", !isLight);
+      const desc = document.getElementById("gsAppearanceDesc");
+      if (desc) {
+        desc.textContent = isLight
+          ? "Light mode active • Tap to switch to Dark mode"
+          : "Dark mode active • Tap to switch to Light mode";
+      }
+      const activeScreen = document.querySelector(".screen.active");
+      const activeTab = activeScreen ? activeScreen.id.replace("screen-", "") : "map";
+      const sb = document.getElementById("statusBar");
+      if (sb) {
+        if (isLight) sb.className = "status-bar light-mode";
+        else sb.className = "status-bar " + (activeTab === "map" && mapTileStyle !== "dark" ? "light-mode" : "dark-mode");
+      }
+    }
+
+    function toggleAppearance() {
+      appTheme = appTheme === "light" ? "dark" : "light";
+      localStorage.setItem(userPrefKey("theme"), appTheme);
+      applyThemeUI();
+    }
+
+    function syncAccountUI() {
+      const acct = authUser ? (authUser.reg + " • " + authUser.email) : "Signed out";
+      const el = document.getElementById("gsAccountDesc");
+      if (el) el.textContent = acct;
+      const regPill = document.querySelector("#screen-profile .reg-pill");
+      if (regPill && authUser) regPill.textContent = "Register Number: " + authUser.reg;
+      const bottomNav = document.querySelector(".bottom-nav");
+      if (bottomNav) bottomNav.classList.toggle("hidden-auth", !authUser);
+    }
+
+    function confirmLogout() {
+      closeModal();
+      authUser = null;
+      localStorage.setItem(AUTH_KEY, "LOGGED_OUT");
+      syncAccountUI();
+      switchTab("login");
+      showToast("Signed out of RideMap", false);
+    }
+
+    function signInStudent() {
+      const reg = (document.getElementById("loginRegInput").value || "").trim();
+      const email = (document.getElementById("loginEmailInput").value || "").trim();
+      if (!reg || !email) {
+        showToast("Enter both register number and email", true);
+        return;
+      }
+      authUser = { reg, email, name: "User" };
+      localStorage.setItem(AUTH_KEY, JSON.stringify(authUser));
+      // Reload per-student preferences
+      mapPrefs = Object.assign({}, defaultMapPrefs, loadJsonPref("map_prefs", {}));
+      appTheme = localStorage.getItem(userPrefKey("theme")) || "dark";
+      commutePref = loadJsonPref("commute", null);
+      arrivalAlertEnabled = localStorage.getItem(userPrefKey("arrival_alert")) === "1";
+      boardAlertEnabled = localStorage.getItem(userPrefKey("board_alert")) === "1";
+      syncAccountUI();
+      applyThemeUI();
+      syncGeneralSettingsUI();
+      syncMapSettingsTogglesUI();
+      switchTab("map");
+      showToast("Signed in as " + reg, false);
+    }
+
+    function playGentleChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ac = new AudioCtx();
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, ac.currentTime);
+        osc.frequency.setValueAtTime(880, ac.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.08, ac.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.4);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start();
+        osc.stop(ac.currentTime + 0.42);
+      } catch (_) {}
+    }
+
+    function syncGeneralSettingsUI() {
+      applyThemeUI();
+      syncAccountUI();
+      const cDesc = document.getElementById("gsCommuteDesc");
+      if (cDesc) {
+        if (commutePref && commutePref.busNo) {
+          const stopTxt = commutePref.boarding ? (" • " + commutePref.boarding) : "";
+          const destTxt = commutePref.dest ? (" → " + commutePref.dest) : "";
+          cDesc.textContent = "Bus " + commutePref.busNo + stopTxt + destTxt;
+        } else {
+          cDesc.textContent = "No bus pinned yet • Tap to choose your bus";
+        }
+      }
+      const aTog = document.getElementById("gsTogArrival");
+      if (aTog) aTog.classList.toggle("on", arrivalAlertEnabled);
+      const aDesc = document.getElementById("gsArrivalDesc");
+      if (aDesc) {
+        const target = (commutePref && commutePref.boarding) ? commutePref.boarding : "your selected boarding stop";
+        const permNote = (typeof Notification !== "undefined" && Notification.permission === "denied")
+          ? " • Permission blocked in browser"
+          : "";
+        aDesc.textContent = (arrivalAlertEnabled ? "On" : "Off") + " • Notify with sound 5 mins before " + target + permNote;
+      }
+      const bTog = document.getElementById("gsTogBoard");
+      if (bTog) bTog.classList.toggle("on", boardAlertEnabled);
+      const bDesc = document.getElementById("gsBoardDesc");
+      if (bDesc) {
+        bDesc.textContent = boardAlertEnabled
+          ? "On • Alerts when route board changes (local check)"
+          : "Notify when MVIT route board updates";
+      }
+    }
+
+    async function toggleArrivalAlert() {
+      if (!arrivalAlertEnabled) {
+        if (typeof Notification !== "undefined" && Notification.permission === "default") {
+          try {
+            const res = await Notification.requestPermission();
+            if (res === "denied") {
+              showToast("Notification permission denied", true);
+              syncGeneralSettingsUI();
+              return;
+            }
+          } catch (_) {}
+        } else if (typeof Notification !== "undefined" && Notification.permission === "denied") {
+          showToast("Enable notifications in browser settings", true);
+          syncGeneralSettingsUI();
+          return;
+        }
+        arrivalAlertEnabled = true;
+        if (!commutePref || !commutePref.boarding) {
+          showToast("Select a boarding stop in My Commute & Stops", false);
+        } else {
+          showToast("5-Min Arrival Alert enabled", false);
+        }
+      } else {
+        arrivalAlertEnabled = false;
+        showToast("5-Min Arrival Alert turned off", false);
+      }
+      localStorage.setItem(userPrefKey("arrival_alert"), arrivalAlertEnabled ? "1" : "0");
+      syncGeneralSettingsUI();
+    }
+
+    function getBoardSignature() {
+      return posters.map(p => p.title + "|" + p.date + "|" + p.time + "|" + p.entries.length).join("||");
+    }
+
+    async function toggleRouteBoardAlerts() {
+      boardAlertEnabled = !boardAlertEnabled;
+      if (boardAlertEnabled && typeof Notification !== "undefined" && Notification.permission === "default") {
+        try { await Notification.requestPermission(); } catch (_) {}
+      }
+      localStorage.setItem(userPrefKey("board_alert"), boardAlertEnabled ? "1" : "0");
+      if (boardAlertEnabled) {
+        localStorage.setItem(userPrefKey("board_sig"), getBoardSignature());
+        showToast("Route board alerts enabled (no backend push attached)", false);
+      } else {
+        showToast("Route board alerts turned off", false);
+      }
+      syncGeneralSettingsUI();
+    }
+
+    function checkRealArrivalAlert() {
+      if (!arrivalAlertEnabled || !commutePref || !commutePref.busId) return;
+      if (!commutePref.boardingLat || !commutePref.boardingLng) return;
+      const b = busMap.get(commutePref.busId);
+      if (!b || !b.validCoords || b.status !== "MOVING" || !b.speedKnown || b.speed < CFG.MOVING_SPEED_THRESHOLD_KMH) return;
+      const distKm = haversineKm(b.lat, b.lng, commutePref.boardingLat, commutePref.boardingLng);
+      const etaMin = (distKm / b.speed) * 60;
+      const key = b.id + "|" + commutePref.boarding + "|" + Math.floor(Date.now() / 600000);
+      if (etaMin > 0 && etaMin <= 5.2 && key !== lastArrivalNotifiedKey) {
+        lastArrivalNotifiedKey = key;
+        playGentleChime();
+        const msg = "Bus " + b.number + " is ~" + Math.max(1, Math.round(etaMin)) + " min from " + commutePref.boarding;
+        showToast(msg, false);
+        if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+          try { new Notification("RideMap Arrival Alert", { body: msg }); } catch (_) {}
+        }
+      }
+    }
+
+    function openCommutePage() {
+      const sel = document.getElementById("commuteBusSelect");
+      if (sel) {
+        if (liveBuses.length === 0) {
+          sel.innerHTML = '<option value="">Waiting for live buses...</option>';
+        } else {
+          sel.innerHTML = liveBuses.map(b =>
+            '<option value="' + escapeHtml(b.id) + '">Bus ' + escapeHtml(b.number) + ' · ' + escapeHtml(b.route) + '</option>'
+          ).join("");
+          const targetId = (commutePref && busMap.has(commutePref.busId)) ? commutePref.busId : (pinnedBusId || liveBuses[0].id);
+          if (targetId) sel.value = targetId;
+        }
+      }
+      populateCommuteStops();
+      renderCurrentCommuteCard();
+      switchTab("commute");
+    }
+
+    function populateCommuteStops() {
+      const busId = document.getElementById("commuteBusSelect").value;
+      const b = busMap.get(busId);
+      const boardSel = document.getElementById("commuteBoardingSelect");
+      const destSel = document.getElementById("commuteDestSelect");
+      const customWrap = document.getElementById("commuteBoardingCustomWrap");
+      const stops = (b && b.validStops) ? b.validStops : [];
+      if (stops.length > 0) {
+        const opts = stops.map(s => '<option value="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + '</option>').join("");
+        boardSel.innerHTML = opts;
+        destSel.innerHTML = '<option value="MVIT Campus">MVIT Campus</option>' + opts;
+        customWrap.style.display = "none";
+        if (commutePref && commutePref.busId === busId) {
+          if (commutePref.boarding) boardSel.value = commutePref.boarding;
+          if (commutePref.dest) destSel.value = commutePref.dest;
+        }
+      } else {
+        boardSel.innerHTML = '<option value="__custom__">No stop GPS in feed (enter manually)</option>';
+        destSel.innerHTML = '<option value="MVIT Campus">MVIT Campus</option>';
+        customWrap.style.display = "block";
+        document.getElementById("commuteBoardingCustom").value = (commutePref && commutePref.boarding) ? commutePref.boarding : "";
+      }
+    }
+
+    function renderCurrentCommuteCard() {
+      const card = document.getElementById("commuteCurrentCard");
+      const rmBtn = document.getElementById("commuteRemoveBtn");
+      if (!card || !rmBtn) return;
+      if (commutePref && commutePref.busNo) {
+        card.style.display = "flex";
+        rmBtn.style.display = "inline-block";
+        card.innerHTML = '<strong style="font-size:14.5px;color:var(--green);">Saved: Bus ' + escapeHtml(commutePref.busNo) + '</strong>' +
+          '<span style="font-size:12.5px;color:var(--text-secondary);">Boarding: ' + escapeHtml(commutePref.boarding || "Not set") +
+          ' • Destination: ' + escapeHtml(commutePref.dest || "MVIT Campus") + '</span>';
+      } else {
+        card.style.display = "none";
+        rmBtn.style.display = "none";
+      }
+    }
+
+    function saveCommuteSelection() {
+      const busId = document.getElementById("commuteBusSelect").value;
+      const b = busMap.get(busId);
+      if (!b) { showToast("Waiting for live bus data", true); return; }
+      const bSel = document.getElementById("commuteBoardingSelect").value;
+      const boarding = bSel === "__custom__"
+        ? (document.getElementById("commuteBoardingCustom").value || "").trim()
+        : bSel;
+      const dest = document.getElementById("commuteDestSelect").value || "MVIT Campus";
+      const stopObj = (b.validStops || []).find(s => s.name === boarding) || null;
+      commutePref = {
+        busId: b.id,
+        busNo: b.number,
+        boarding,
+        boardingLat: stopObj ? stopObj.lat : null,
+        boardingLng: stopObj ? stopObj.lng : null,
+        dest
+      };
+      saveJsonPref("commute", commutePref);
+      pinnedBusId = b.id;
+      localStorage.setItem(STORAGE_KEY, b.id);
+      renderPinnedCard(true);
+      renderRoutes();
+      renderCurrentCommuteCard();
+      syncGeneralSettingsUI();
+      showToast("Saved Bus " + b.number + (boarding ? (" · " + boarding) : ""), false);
+    }
+
+    function removeCommuteSelection() {
+      commutePref = null;
+      localStorage.removeItem(userPrefKey("commute"));
+      renderCurrentCommuteCard();
+      syncGeneralSettingsUI();
+      showToast("Removed saved commute", false);
+    }
+
+    function openContactsPage() {
+      const wrap = document.getElementById("contactsList");
+      const staticContacts = [
+        { role: "Bus Incharge / Transport Officer", name: "Ramesh K.", phone: "+919840000000", disp: "+91 98400 00000" },
+        { role: "Emergency Helpline", name: "India Emergency", phone: "112", disp: "112" }
+      ];
+      const liveDrivers = liveBuses.filter(b => b.phone).map(b => {
+        const digits = String(b.phone).replace(/[^0-9+]/g, "");
+        return { role: "Bus " + b.number + " · " + b.route, name: "Driver / Staff", phone: digits, disp: b.phone };
+      });
+      const renderRow = (c) => {
+        const waDigits = c.phone.replace(/[^0-9]/g, "");
+        const waBtn = waDigits.length >= 10
+          ? '<a class="contact-pill wa" href="https://wa.me/' + waDigits + '" target="_blank" rel="noopener">WhatsApp</a>'
+          : "";
+        return '<div class="contact-row">' +
+          '<div class="contact-meta"><strong>' + escapeHtml(c.name) + '</strong><span>' + escapeHtml(c.role) + ' · ' + escapeHtml(c.disp) + '</span></div>' +
+          '<div class="contact-actions"><a class="contact-pill" href="tel:' + escapeHtml(c.phone) + '">Call</a>' + waBtn + '</div>' +
+        '</div>';
+      };
+      wrap.innerHTML =
+        '<div class="ms-group-title">Transport &amp; Emergency</div>' +
+        staticContacts.map(renderRow).join("") +
+        '<div class="ms-group-title" style="margin-top:8px;">Live Driver Contacts (' + liveDrivers.length + ')</div>' +
+        (liveDrivers.length > 0 ? liveDrivers.map(renderRow).join("") : '<div class="sub-note">No live driver phone numbers reported by the WebSocket feed right now.</div>') +
+        '<div class="sub-note">Live driver phones come directly from wss://map.ridemap365.in/bus/mvit. Transport officer contact is static (no admin contacts backend attached).</div>';
+      switchTab("contacts");
+    }
+
+    function openFeedbackPage() {
+      renderFeedbackHistory();
+      switchTab("feedback");
+    }
+
+    function selectFeedbackCat(cat) {
+      selectedFeedbackCat = cat;
+      document.querySelectorAll(".fb-cat").forEach(btn => btn.classList.toggle("active", btn.dataset.cat === cat));
+    }
+
+    function renderFeedbackHistory() {
+      const wrap = document.getElementById("fbHistoryList");
+      const list = loadJsonPref("feedback_list", []);
+      if (!wrap) return;
+      if (list.length === 0) { wrap.innerHTML = ""; return; }
+      wrap.innerHTML = '<div class="ms-group-title">Recent Reports (Saved Locally)</div>' +
+        list.slice(0, 5).map(it =>
+          '<div class="sub-card" style="gap:4px;">' +
+            '<div style="display:flex;justify-content:space-between;font-size:12px;">' +
+              '<strong style="color:var(--green);">' + escapeHtml(it.category) + '</strong>' +
+              '<span style="color:var(--text-muted);">' + escapeHtml(it.time) + '</span>' +
+            '</div>' +
+            '<div style="font-size:12.5px;color:var(--text-secondary);">' + escapeHtml(it.text) + '</div>' +
+          '</div>'
+        ).join("");
+    }
+
+    function submitFeedback() {
+      const descEl = document.getElementById("fbDesc");
+      const text = (descEl.value || "").trim();
+      if (text.length < 5) {
+        showToast("Please describe the issue (min 5 chars)", true);
+        return;
+      }
+      const list = loadJsonPref("feedback_list", []);
+      list.unshift({ category: selectedFeedbackCat, text, time: new Date().toLocaleString() });
+      saveJsonPref("feedback_list", list.slice(0, 20));
+      descEl.value = "";
+      document.getElementById("fbStatusMsg").textContent = "Feedback saved successfully on this device (no backend API connected).";
+      renderFeedbackHistory();
+      showToast("Feedback submitted!", false);
+    }
+
+    function syncMapSettingsTogglesUI() {
+      const map = {
+        msTogLiveTracking: "liveTrackingEnabled",
+        msTogShowMarker: "showBusMarker",
+        msTogAutoCenter: "autoCenterMap",
+        msTogLocUpdates: "locationUpdatesEnabled",
+        msTogRouteLines: "showRouteLines",
+        msTogBusStops: "showBusStops",
+        msTogDestMarker: "showDestMarker",
+        msTogTraffic: "showTraffic"
+      };
+      Object.entries(map).forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (el) el.classList.toggle("on", Boolean(mapPrefs[key]));
+      });
+      refreshMapTrackingInfo();
+    }
+
+    function toggleMapSetting(key) {
+      mapPrefs[key] = !mapPrefs[key];
+      saveJsonPref("map_prefs", mapPrefs);
+      syncMapSettingsTogglesUI();
+      if (key === "liveTrackingEnabled" || key === "showBusMarker" || key === "locationUpdatesEnabled") {
+        lastIframeCoord = "";
+        const b = getPinnedBus();
+        if (b && b.validCoords) updateMapView(b.lat, b.lng, true, b.id);
+      }
+    }
+
+    function refreshMapTrackingInfo() {
+      const conn = document.getElementById("msInfoConn");
+      const last = document.getElementById("msInfoLastUpdate");
+      const avail = document.getElementById("msInfoAvail");
+      const perm = document.getElementById("msGpsPermStatus");
+      if (conn) {
+        if (!mapPrefs.liveTrackingEnabled) conn.textContent = "Paused by user";
+        else if (liveBuses.length === 0) conn.textContent = "Connecting...";
+        else conn.textContent = "Connected (" + liveBuses.length + " buses)";
+      }
+      const b = getPinnedBus();
+      if (last) last.textContent = (b && b.sysTime) ? formatAge(b.sysTime) : "--";
+      if (avail) avail.textContent = (b && b.validCoords) ? ("Available · Bus " + b.number) : "Unavailable";
+      if (perm) perm.textContent = userGpsStatus;
+    }
+
+    function checkGpsPermissionStatus() {
+      if (!navigator.geolocation) {
+        userGpsStatus = "Unavailable";
+        refreshMapTrackingInfo();
+        return;
+      }
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: "geolocation" }).then(res => {
+          userGpsStatus = res.state.charAt(0).toUpperCase() + res.state.slice(1);
+          refreshMapTrackingInfo();
+          res.onchange = () => {
+            userGpsStatus = res.state.charAt(0).toUpperCase() + res.state.slice(1);
+            refreshMapTrackingInfo();
+          };
+        }).catch(() => { userGpsStatus = "Prompt"; refreshMapTrackingInfo(); });
+      } else {
+        userGpsStatus = "Prompt";
+        refreshMapTrackingInfo();
+      }
+    }
+
+    function requestUserGpsAccess() {
+      if (!navigator.geolocation) {
+        userGpsStatus = "Unavailable";
+        document.getElementById("msGpsStatusNote").textContent = "GPS geolocation is not supported on this device/browser.";
+        refreshMapTrackingInfo();
+        showToast("GPS unavailable on this device", true);
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          userGpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          userGpsStatus = "Granted";
+          document.getElementById("msGpsStatusNote").textContent = "GPS active: " + userGpsCoords.lat.toFixed(5) + ", " + userGpsCoords.lng.toFixed(5);
+          refreshMapTrackingInfo();
+          showToast("GPS access granted", false);
+        },
+        err => {
+          userGpsStatus = err && err.code === 1 ? "Denied" : "Disabled";
+          document.getElementById("msGpsStatusNote").textContent = "GPS access denied or disabled. Enable location permissions to recenter to your position.";
+          refreshMapTrackingInfo();
+          showToast("GPS disabled or permission denied", true);
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    function recenterToUserLocation() {
+      if (!navigator.geolocation) {
+        showToast("GPS unavailable on this device", true);
+        return;
+      }
+      const go = (coords) => {
+        isFollowing = false;
+        switchTab("map");
+        const mt = is3DMode ? "h" : "m";
+        const f = document.getElementById("googleMapFrame");
+        if (f) f.src = "https://maps.google.com/maps?q=" + coords.lat + "," + coords.lng + "&ll=" + coords.lat + "," + coords.lng + "&z=17&t=" + mt + "&output=embed";
+        showToast("Centered on your location", false);
+      };
+      if (userGpsCoords) { go(userGpsCoords); return; }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          userGpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          userGpsStatus = "Granted";
+          refreshMapTrackingInfo();
+          go(userGpsCoords);
+        },
+        () => {
+          userGpsStatus = "Denied";
+          refreshMapTrackingInfo();
+          showToast("GPS disabled or permission denied", true);
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+    // ------------------------------------------------------------------------------------
+
+    applyMapTileUI();
+    applySmoothDurationUI();
+    syncGeneralSettingsUI();
+    syncMapSettingsTogglesUI();
+    checkGpsPermissionStatus();
+    switchTab(authUser ? "map" : "login");
     connectWs();
   </script>
 </body>
